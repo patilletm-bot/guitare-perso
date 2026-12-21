@@ -1,0 +1,195 @@
+/**
+ * Types des données personnelles stockées sur l'appareil.
+ * Toutes les dates sont des chaînes ISO 8601 pour que l'export JSON
+ * puis l'import restituent des valeurs strictement identiques.
+ */
+
+export type TextScale = 1 | 1.15 | 1.3;
+export type TuningId = 'standard' | 'drop-d' | 'demi-ton-bas';
+
+export interface Calibration {
+  at: string;
+  inputLevelDb: number;
+  noiseFloorDb: number;
+  latencyMs: number;
+}
+
+export interface Settings {
+  id: 'settings';
+  textScale: TextScale;
+  weeklyGoalMinutes: number;
+  weeklyGoalSessions: number;
+  leftHanded: boolean;
+  preferredTuning: TuningId;
+  calibration: Calibration | null;
+  lastSongId: string | null;
+  lastExerciseId: string | null;
+  lastExportAt: string | null;
+}
+
+export type SongStatus = 'a-apprendre' | 'en-cours' | 'maitrise';
+export type SongOrigin = 'precharge' | 'importe' | 'saisi';
+
+export interface Song {
+  id: string;
+  title: string;
+  artist: string;
+  key: string | null;
+  capo: number;
+  tuning: TuningId;
+  originalTempo: number | null;
+  workTempo: number | null;
+  difficulty: 1 | 2 | 3 | 4 | 5;
+  status: SongStatus;
+  progress: number;
+  notes: string;
+  nextStep: string;
+  favorite: boolean;
+  tags: string[];
+  chords: string[];
+  origin: SongOrigin;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type SongLine =
+  | { kind: 'chords'; text: string }
+  | { kind: 'lyrics'; text: string }
+  | { kind: 'tab'; text: string }
+  | { kind: 'text'; text: string }
+  | { kind: 'empty' };
+
+export interface SongSection {
+  name: string;
+  lines: SongLine[];
+}
+
+export interface CleanupChange {
+  line: number;
+  action: string;
+  before: string;
+  after: string;
+  reverted: boolean;
+}
+
+export interface SongVersion {
+  id: string;
+  songId: string;
+  label: string;
+  source: string;
+  importedAt: string;
+  rawText: string;
+  sections: SongSection[];
+  cleanupLog: CleanupChange[];
+  personalCorrections: string;
+  reliability: 1 | 2 | 3 | 4 | 5 | null;
+  active: boolean;
+}
+
+export interface Playlist {
+  id: string;
+  name: string;
+  kind: 'playlist' | 'setlist';
+  songIds: string[];
+  createdAt: string;
+}
+
+export type SessionStepKind = 'exercice' | 'lecon' | 'morceau' | 'routine';
+
+export interface SessionStep {
+  kind: SessionStepKind;
+  refId: string;
+  label: string;
+  plannedSec: number;
+  doneSec: number;
+  tempo: number | null;
+  done: boolean;
+}
+
+export interface PracticeSession {
+  id: string;
+  startedAt: string;
+  endedAt: string;
+  durationSec: number;
+  kind: 'seance-du-jour' | 'routine' | 'libre';
+  routineId: string | null;
+  focus: string;
+  steps: SessionStep[];
+  feeling: 1 | 2 | 3 | 4 | 5 | null;
+  notes: string;
+  nextGoal: string;
+}
+
+export interface TempoEntry {
+  at: string;
+  bpm: number;
+  clean: boolean;
+}
+
+export interface ExerciseProgress {
+  exerciseId: string;
+  practiceCount: number;
+  lastPracticedAt: string | null;
+  bestCleanTempo: number | null;
+  tempoHistory: TempoEntry[];
+  box: number;
+  nextReviewAt: string | null;
+}
+
+export interface LessonProgress {
+  lessonId: string;
+  viewedAt: string | null;
+  testPassedAt: string | null;
+  notes: string;
+}
+
+export interface ChordProgress {
+  chordId: string;
+  favorite: boolean;
+  mastered: boolean;
+  lastCheckedAt: string | null;
+}
+
+export type StringResult = 'juste' | 'fausse' | 'etouffee' | 'manquante' | 'incertaine';
+
+export interface CheckRecord {
+  id: string;
+  at: string;
+  kind: 'accord' | 'note';
+  target: string;
+  perString: { string: number; result: StringResult; cents: number | null; confidence: number }[];
+  causeId: string | null;
+}
+
+export interface MetaEntry {
+  key: string;
+  value: string;
+}
+
+export interface Tables {
+  settings: Settings;
+  songs: Song;
+  songVersions: SongVersion;
+  playlists: Playlist;
+  sessions: PracticeSession;
+  exerciseProgress: ExerciseProgress;
+  lessonProgress: LessonProgress;
+  chordProgress: ChordProgress;
+  checks: CheckRecord;
+  meta: MetaEntry;
+}
+
+export type TableName = keyof Tables;
+
+export const TABLE_NAMES: readonly TableName[] = [
+  'settings',
+  'songs',
+  'songVersions',
+  'playlists',
+  'sessions',
+  'exerciseProgress',
+  'lessonProgress',
+  'chordProgress',
+  'checks',
+  'meta',
+] as const;

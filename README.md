@@ -1,0 +1,68 @@
+# Guitare perso
+
+Application personnelle d'apprentissage de la guitare électrique : locale, hors ligne, sans compte, sans publicité, sans abonnement. Interface en français. Le cahier des charges complet est dans [`docs/CAHIER_DES_CHARGES.md`](docs/CAHIER_DES_CHARGES.md).
+
+Adresse de l'appli : **https://patilletm-bot.github.io/guitare-perso/**
+
+## Installer sur ton téléphone Android
+
+1. Sur ton téléphone, ouvre **Chrome** et va sur https://patilletm-bot.github.io/guitare-perso/
+2. Attends que la page soit chargée (une dizaine de secondes la première fois : l'appli se copie entièrement sur le téléphone).
+3. Appuie sur le menu **⋮** en haut à droite, puis sur **Ajouter à l'écran d'accueil** et choisis **Installer** (selon la version de Chrome, le libellé peut être directement **Installer l'application**).
+4. Confirme. L'icône « Guitare » (un médiator orange) apparaît sur ton écran d'accueil.
+5. Ouvre l'appli depuis cette icône : elle s'affiche en plein écran, sans barre d'adresse.
+
+### Vérifier le mode hors ligne
+
+1. Ouvre l'appli une fois avec du réseau (c'est ce qui la copie sur le téléphone).
+2. Ferme-la complètement, active le **mode avion**.
+3. Rouvre-la depuis l'icône : tout doit fonctionner, y compris les Réglages et l'export.
+
+### Protéger et sauvegarder tes données
+
+- Tes données sont uniquement dans le téléphone. Dans **Réglages › Stockage**, appuie sur **Protéger mes données** si le bouton apparaît : Android ne les effacera plus pour libérer de la place.
+- **Réglages › Sauvegarde › Exporter mes données** enregistre un fichier JSON dans tes Téléchargements. Garde-le en lieu sûr (Drive, ordinateur…).
+- Pour restaurer (nouveau téléphone, réinstallation) : **Importer une sauvegarde**, choisis le fichier, vérifie le résumé et confirme. Le format est décrit dans [`docs/FORMAT_EXPORT.md`](docs/FORMAT_EXPORT.md).
+- Désinstaller l'appli ou effacer les données de Chrome pour ce site supprime tes données : exporte avant.
+
+### Mises à jour
+
+L'appli se met à jour toute seule : quand une nouvelle version est en ligne, elle est téléchargée en arrière-plan à la prochaine ouverture avec du réseau, puis utilisée à l'ouverture suivante. Tes données ne sont pas touchées.
+
+## Confidentialité
+
+- Aucun serveur applicatif, aucun compte, aucune mesure d'audience, aucune publicité.
+- GitHub Pages ne sert qu'à télécharger l'appli. Ensuite, elle n'émet plus aucune requête réseau (vérifié par un test automatique).
+- Le micro (étapes 4 et 5) ne s'allume que sur appui explicite ; le son est analysé en direct sur le téléphone, jamais enregistré ni envoyé.
+
+## Développement
+
+Prérequis : Node.js 22 ou plus récent.
+
+```bash
+npm install
+npm run dev          # serveur de développement
+npm test             # tests unitaires (Vitest)
+npx playwright install chromium
+npm run test:e2e     # tests de parcours (Playwright, build + preview)
+npm run build        # build de production dans dist/
+```
+
+Si Chrome est déjà installé, `CHROME_PATH=/chemin/vers/chrome npm run test:e2e` évite le téléchargement du navigateur de Playwright.
+
+Pour tester sur le téléphone pendant le développement, branche-le en USB avec le débogage activé, puis `adb reverse tcp:5173 tcp:5173` et ouvre `http://localhost:5173` dans Chrome (localhost est considéré comme sécurisé, le micro y fonctionne).
+
+### Organisation du code
+
+| Dossier | Rôle |
+| --- | --- |
+| `src/app` | Coquille : navigation en cinq sections, mise en page, réglages partagés |
+| `src/features/*` | Un dossier par domaine : aujourdhui, parcours, exercices, morceaux, outils, suivi, reglages |
+| `src/data` | Base locale Dexie (schéma versionné), validation, export et import JSON |
+| `src/platform` | Accès au navigateur (fichiers, stockage, plus tard écran allumé et micro) : seule couche à adapter pour Capacitor |
+| `e2e` | Tests Playwright des parcours critiques |
+| `docs` | Cahier des charges, format d'export |
+
+### Mise en ligne
+
+Chaque push sur `main` lance les tests puis publie sur GitHub Pages (`.github/workflows/deploy.yml`). Dans les réglages du dépôt, **Settings › Pages › Source** doit valoir **GitHub Actions**.
