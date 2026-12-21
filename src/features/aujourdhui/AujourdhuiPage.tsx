@@ -4,6 +4,8 @@ import { db } from '../../data/db';
 import { useSettings } from '../../app/useSettings';
 import { startOfWeek, summarizeWeek } from '../suivi/stats';
 import { Upcoming } from '../../app/Upcoming';
+import { ROUTINES } from '../../content/routines';
+import { getExercise } from '../../content/exercises';
 
 function Meter({ label, value, goal, unit }: { label: string; value: number; goal: number; unit: string }) {
   const ratio = goal > 0 ? Math.min(1, value / goal) : 0;
@@ -27,6 +29,7 @@ export function AujourdhuiPage() {
   const weekStart = startOfWeek(new Date()).toISOString();
   const sessions = useLiveQuery(() => db.sessions.where('startedAt').aboveOrEqual(weekStart).toArray(), [weekStart]) ?? [];
   const week = summarizeWeek(sessions);
+  const lastExercise = settings.lastExerciseId ? getExercise(settings.lastExerciseId) : undefined;
 
   return (
     <>
@@ -38,9 +41,24 @@ export function AujourdhuiPage() {
           Objectif modifiable dans les <Link to="/reglages">Réglages</Link>. Un jour sans guitare ne casse rien : seule la semaine compte.
         </p>
       </section>
+      <section className="card" aria-labelledby="routines-jour">
+        <h2 id="routines-jour">Pratiquer maintenant</h2>
+        <div className="stack">
+          {ROUTINES.map((r) => (
+            <Link key={r.id} to={`/exercices/routine/${r.id}`} className="btn big">
+              {r.title}
+            </Link>
+          ))}
+          {lastExercise && (
+            <Link to={`/exercices/${lastExercise.id}`} className="btn">
+              Reprendre : {lastExercise.title}
+            </Link>
+          )}
+        </div>
+      </section>
       <Upcoming
-        step={2}
-        items={['Séance du jour en un appui : 7, 15 ou 25 minutes.', 'Reprise immédiate du dernier morceau et du dernier exercice.']}
+        step={4}
+        items={['Séance du jour composée pour toi en un appui : 7, 15 ou 25 minutes.', 'Reprise du dernier morceau travaillé (avec la bibliothèque de morceaux, étape 3).']}
       />
     </>
   );

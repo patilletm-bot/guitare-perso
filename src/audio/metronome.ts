@@ -1,0 +1,92 @@
+import { getAudioContext } from './context';
+import { ticksUntil, tickInterval, type MetronomeSettings, type Tick } from './schedule';
+
+const LOOKAHEAD_S = 0.12;
+const FREQ: Record<Tick['kind'], number> = { bar: 1760, beat: 1175, sub: 880 };
+const GAIN: Record<Tick['kind'], number> = { bar: 0.9, beat: 0.6, sub: 0.3 };
+
+/**
+ * Métronome calé sur l'horloge audio : les clics sont programmés à l'avance avec leur horaire exact,
+ * la minuterie ne sert qu'à remplir la file d'attente.
+ */
+export class Metronome {
+  private settings: MetronomeSettings;
+  private origin = 0;
+  private nextIndex = 0;
+  private worker: Worker | null = null;
+  private fallback: ReturnType<typeof setInterval> | null = null;
+  private listeners = new Set<(tick: Tick) => void>();
+  running = false;
+
+  constructor(settings: MetronomeSettings) {
+    this.settings = { ...settings };
+  }
+
+  onTick(fn: (tick: Tick) => void): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  update(patch: Partial<MetronomeSettings>): void {
+    if (!this.running) {
+      this.settings = { ...this.settings, ...patch };
+      return;
+    }
+    // Change de tempo sans saut : la nouvelle grille part du prochain clic.
+    const ctx = getAudioContext();
+    const nextTime = Math.max(ctx.currentTime + 0.05, this.origin + this.nextIndex * tickInterval(this.settings));
+    const keepIndex = patch.subdivision === undefined && patch.beatsPerBar === undefined ? this.nextIndex : 0;
+    this.settings = { ...this.settings, ...patch };
+    this.nextIndex = keepIndex;
+    this.origin = nextTime - keepIndex * tickInterval(this.settings);
+  }
+
+  start(): void {
+    if (this.running) return;
+    const ctx = getAudioContext();
+    this.running = true;
+    this.origin = ctx.currentTime + 0.1;
+    this.nextIndex = 0;
+    try {
+      this.worker = new Worker(new URL('./tickWorker.ts', import.meta.url), { type: 'module' });
+      this.worker.onmessage = () => this.pump();
+      this.worker.postMessage('start');
+    } catch {
+      this.fallback = setInterval(() => this.pump(), 25);
+    }
+    this.pump();
+  }
+
+  stop(): void {
+    this.running = false;
+    this.worker?.postMessage('stop');
+    this.worker?.terminate();
+    this.worker = null;
+    if (this.fallback) clearInterval(this.fallback);
+    this.fallback = null;
+  }
+
+  private pump(): void {
+    if (!this.running) return;
+    const ctx = getAudioContext();
+    const ticks = ticksUntil(this.origin, this.nextIndex, ctx.currentTime + LOOKAHEAD_S, this.settings);
+    for (const tick of ticks) {
+      this.click(ctx, tick);
+      const delay = Math.max(0, (tick.time - ctx.currentTime) * 1000);
+      setTimeout(() => this.listeners.forEach((fn) => fn(tick)), delay);
+      this.nextIndex = tick.index + 1;
+    }
+  }
+
+  private click(ctx: AudioContext, tick: Tick): void {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = FREQ[tick.kind];
+    gain.gain.setValueAtTime(0.0001, tick.time);
+    gain.gain.exponentialRampToValueAtTime(GAIN[tick.kind], tick.time + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, tick.time + 0.05);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(tick.time);
+    osc.stop(tick.time + 0.06);
+  }
+}

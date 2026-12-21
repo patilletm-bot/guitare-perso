@@ -29,6 +29,13 @@ Adresse de l'appli : **https://patilletm-bot.github.io/guitare-perso/**
 
 L'appli se met à jour toute seule : quand une nouvelle version est en ligne, elle est téléchargée en arrière-plan à la prochaine ouverture avec du réseau, puis utilisée à l'ouverture suivante. Tes données ne sont pas touchées.
 
+## Ce que contient l'appli
+
+- **Parcours** : 10 jalons du grand débutant en électrique, tous ouverts, avec leçons (objectif, pourquoi, pas à pas, schéma, vigilance, critère) et un test court pour valider chaque jalon.
+- **Exercices** : 18 exercices avec tablature, tempos de départ et cible, métronome intégré et bilan « propre / pas encore » ; suggestion du jour par répétition espacée ; 3 routines guidées (7, 20 et 20 minutes) avec minuteur, enregistrées comme séances.
+- **Outils** : 40 accords avec schémas, variantes simplifiées signalées et écoute synthétisée ; gammes sur le manche (5 gammes, 12 tonalités) ; transposeur avec suggestion de capodastre.
+- **Réglages** : mode gaucher, accordage, taille du texte, objectif hebdomadaire, sauvegarde.
+
 ## Confidentialité
 
 - Aucun serveur applicatif, aucun compte, aucune mesure d'audience, aucune publicité.

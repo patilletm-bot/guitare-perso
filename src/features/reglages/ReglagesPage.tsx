@@ -11,7 +11,8 @@ import {
   serializeExport,
 } from '../../data/exportImport';
 import type { ExportFile } from '../../data/schemas';
-import type { TextScale } from '../../data/types';
+import type { TextScale, TuningId } from '../../data/types';
+import { TUNINGS } from '../../music/tunings';
 import { downloadText } from '../../platform/files';
 import { getPersistState, requestPersist, type PersistState } from '../../platform/storage';
 
@@ -107,7 +108,7 @@ export function ReglagesPage() {
   return (
     <>
       <section className="card" aria-labelledby="affichage">
-        <h2 id="affichage">Affichage</h2>
+        <h2 id="affichage">Affichage et guitare</h2>
         <fieldset className="segmented">
           <legend>Taille du texte</legend>
           {TEXT_SCALES.map((s) => (
@@ -118,6 +119,20 @@ export function ReglagesPage() {
             </label>
           ))}
         </fieldset>
+        <label className="check">
+          <input type="checkbox" checked={settings.leftHanded} onChange={(e) => updateSettings(db, { leftHanded: e.target.checked })} />
+          <span>
+            Mode gaucher
+            <span className="muted block small">Inverse les schémas d’accords et le manche des gammes.</span>
+          </span>
+        </label>
+        <div className="field">
+          <label htmlFor="tuning">Accordage de ta guitare</label>
+          <select id="tuning" value={settings.preferredTuning} onChange={(e) => updateSettings(db, { preferredTuning: e.target.value as TuningId })}>
+            {TUNINGS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+          </select>
+          <span className="muted block small">Utilisé par l’explorateur de gammes, puis par l’accordeur.</span>
+        </div>
       </section>
 
       <section className="card" aria-labelledby="objectif">

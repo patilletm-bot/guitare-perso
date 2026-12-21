@@ -28,8 +28,11 @@ export function Layout() {
 
   useEffect(() => {
     document.title = `${title} · Guitare perso`;
-    window.scrollTo(0, 0);
   }, [title]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return (
     <div className="shell">
