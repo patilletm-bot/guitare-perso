@@ -1,4 +1,4 @@
-import Dexie, { type EntityTable } from 'dexie';
+import Dexie, { type EntityTable, type Transaction } from 'dexie';
 import type {
   ChordProgress,
   CheckRecord,
@@ -15,7 +15,7 @@ import type {
 export const DB_NAME = 'guitare-perso';
 
 /** Version courante du schéma. Toute évolution ajoute une version et une migration dans `migrations.ts`. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export type GuitareDb = Dexie & {
   settings: EntityTable<Settings, 'id'>;
@@ -44,12 +44,37 @@ export const SCHEMA_HISTORY: Record<number, Record<string, string>> = {
     checks: 'id, at, target',
     meta: 'key',
   },
+  // Version 2 : préférences de pratique par morceau (song.practice). Index inchangés.
+  2: {
+    settings: 'id',
+    songs: 'id, title, artist, status, difficulty, *chords, updatedAt',
+    songVersions: 'id, songId',
+    playlists: 'id, name',
+    sessions: 'id, startedAt, kind',
+    exerciseProgress: 'exerciseId, nextReviewAt',
+    lessonProgress: 'lessonId',
+    chordProgress: 'chordId',
+    checks: 'id, at, target',
+    meta: 'key',
+  },
+};
+
+export const DEFAULT_PRACTICE = { transpose: 0, simplify: false, scrollSpeed: 20 } as const;
+
+/** Migrations de données exécutées par Dexie à l'ouverture d'une base plus ancienne. */
+const UPGRADES: Record<number, (tx: Transaction) => Promise<unknown>> = {
+  2: (tx) =>
+    tx.table('songs').toCollection().modify((song: Record<string, unknown>) => {
+      if (!song.practice) song.practice = { ...DEFAULT_PRACTICE };
+    }),
 };
 
 export function createDb(name = DB_NAME): GuitareDb {
   const db = new Dexie(name) as GuitareDb;
   for (const [version, stores] of Object.entries(SCHEMA_HISTORY)) {
-    db.version(Number(version)).stores(stores);
+    const v = db.version(Number(version)).stores(stores);
+    const upgrade = UPGRADES[Number(version)];
+    if (upgrade) v.upgrade(upgrade);
   }
   db.on('populate', (tx) => {
     tx.table('meta').add({ key: 'createdAt', value: new Date().toISOString() });

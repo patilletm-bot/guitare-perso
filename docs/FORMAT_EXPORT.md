@@ -9,7 +9,7 @@ La source de vérité du format est `src/data/schemas.ts` (validation) et `src/d
 ```json
 {
   "format": "guitare-perso",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "exportedAt": "2026-12-21T18:30:00.000Z",
   "app": "Guitare perso 0.1.0",
   "tables": { "settings": [], "songs": [], "songVersions": [], "playlists": [], "sessions": [],
@@ -21,12 +21,12 @@ La source de vérité du format est `src/data/schemas.ts` (validation) et `src/d
 - Chaque table est un tableau d'objets ; l'ordre n'a pas d'importance.
 - Les champs inconnus sont **refusés**, pas ignorés : aucune donnée n'est perdue en silence.
 
-## Tables (schéma 1)
+## Tables (schéma 2)
 
 | Table | Clé | Contenu |
 | --- | --- | --- |
 | `settings` | `id` = `"settings"` (0 ou 1 ligne) | `textScale` (1, 1.15, 1.3), `weeklyGoalMinutes`, `weeklyGoalSessions`, `leftHanded`, `preferredTuning` (`standard`, `drop-d`, `demi-ton-bas`), `calibration` (ou `null`), `lastSongId`, `lastExerciseId`, `lastExportAt` |
-| `songs` | `id` | `title`, `artist`, `key`, `capo` (0-12), `tuning`, `originalTempo`, `workTempo`, `difficulty` (1-5), `status` (`a-apprendre`, `en-cours`, `maitrise`), `progress` (0-100), `notes`, `nextStep`, `favorite`, `tags[]`, `chords[]`, `origin` (`precharge`, `importe`, `saisi`), `createdAt`, `updatedAt` |
+| `songs` | `id` | `title`, `artist`, `key`, `capo` (0-12), `tuning`, `originalTempo`, `workTempo`, `difficulty` (1-5), `status` (`a-apprendre`, `en-cours`, `maitrise`), `progress` (0-100), `notes`, `nextStep`, `favorite`, `tags[]`, `chords[]`, `origin` (`precharge`, `importe`, `saisi`), `practice` (`transpose` -11 à 11, `simplify`, `scrollSpeed` en px/s), `createdAt`, `updatedAt` |
 | `songVersions` | `id` | `songId`, `label`, `source`, `importedAt`, `rawText` (texte collé, intact), `sections[]` (`name`, `lines[]` de type `chords`, `lyrics`, `tab`, `text`, `empty`), `cleanupLog[]` (chaque transformation du nettoyage, annulable), `personalCorrections`, `reliability` (1-5 ou `null`), `active` |
 | `playlists` | `id` | `name`, `kind` (`playlist`, `setlist`), `songIds[]` ordonnés, `createdAt` |
 | `sessions` | `id` | `startedAt`, `endedAt`, `durationSec`, `kind` (`seance-du-jour`, `routine`, `libre`), `routineId`, `focus`, `steps[]` (`kind`, `refId`, `label`, `plannedSec`, `doneSec`, `tempo`, `done`), `feeling` (1-5 ou `null`), `notes`, `nextGoal` |
@@ -42,6 +42,13 @@ La source de vérité du format est `src/data/schemas.ts` (validation) et `src/d
 2. Un fichier d'un schéma plus ancien est migré automatiquement ; un fichier d'un schéma plus récent que l'appli est refusé.
 3. L'appli affiche ce que contient le fichier et demande confirmation.
 4. Toutes les tables sont remplacées en une seule transaction : soit tout est restauré, soit rien ne change.
+
+## Historique des versions
+
+| Schéma | Changement | Migration d'un fichier plus ancien |
+| --- | --- | --- |
+| 1 | Version initiale | — |
+| 2 | Préférences de pratique par morceau (`songs[].practice`) | Ajoute `practice: { transpose: 0, simplify: false, scrollSpeed: 20 }` |
 
 ## Évolution du schéma
 

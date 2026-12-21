@@ -218,3 +218,46 @@ a.list-item::after { content: '›'; color: var(--muted); font-size: 1.4rem; }
 .steps li { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .steps li.current { font-weight: 700; }
 .list-item.static::after { content: none; }
+
+/* --- Étape 3 : morceaux --- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.input, .field input[type='number'] {
+  min-height: 48px; padding: 0.5rem 0.7rem; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text); font: inherit; width: 100%;
+}
+textarea.mono, .mono { font-family: ui-monospace, 'Roboto Mono', 'Courier New', monospace; }
+code.block { display: block; white-space: pre-wrap; word-break: break-word; margin-top: 0.25rem; color: var(--muted); }
+.more-filters { margin-bottom: 0.8rem; }
+.more-filters summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.change { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.6rem; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+.change.reverted { border-style: dashed; }
+.version { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.7rem; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+.next-step { border-left: 4px solid var(--accent); padding-left: 0.7rem; }
+
+.song-lines { font-family: ui-monospace, 'Roboto Mono', 'Courier New', monospace; line-height: 1.35; overflow-x: auto; }
+.song-section { margin-bottom: 1em; }
+.song-section-name { font-size: 0.85em; color: var(--muted); margin: 0.6em 0 0.2em; }
+.song-line { white-space: pre; min-height: 1.35em; }
+.song-line.chords { color: var(--accent); font-weight: 700; }
+.song-line.tab { color: var(--text); }
+.song-line[data-mark='pick'] { cursor: pointer; outline: 1px dashed var(--border); }
+.song-line[data-mark='in'], .song-line[data-mark='A'], .song-line[data-mark='B'] { background: rgba(255, 181, 71, 0.12); }
+.song-line[data-mark='A']::before { content: 'A ▸ '; color: var(--ok); font-weight: 700; }
+.song-line[data-mark='B']::before { content: 'B ▸ '; color: var(--ok); font-weight: 700; }
+.simplified-legend { color: var(--warn); font-weight: 600; }
+
+.practice-settings summary { font-weight: 700; min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.practice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 1rem; margin-top: 0.6rem; }
+.practice-sheet { padding: 0.5rem 0 70vh; }
+.song-end { height: 1px; }
+.practice-bar {
+  position: fixed; left: 0; right: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); z-index: 9;
+  display: flex; gap: 0.6rem; align-items: center; padding: 0.5rem 1rem;
+  background: rgba(27, 30, 34, 0.97); border-top: 1px solid var(--border);
+}
+.practice-status { font-weight: 700; white-space: nowrap; }
+.countdown {
+  position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+  font-size: 9rem; font-weight: 800; color: var(--accent); background: rgba(17, 19, 21, 0.75); pointer-events: none;
+}
+.song-line.lyrics, .song-line.text { white-space: pre-wrap; }

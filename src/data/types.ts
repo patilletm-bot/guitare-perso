@@ -30,6 +30,15 @@ export interface Settings {
 export type SongStatus = 'a-apprendre' | 'en-cours' | 'maitrise';
 export type SongOrigin = 'precharge' | 'importe' | 'saisi';
 
+export interface SongPracticePrefs {
+  /** Transposition affichée en demi-tons (-11 à 11). */
+  transpose: number;
+  /** Affiche les accords simplifiés (signalés par un astérisque). */
+  simplify: boolean;
+  /** Vitesse de défilement en pixels par seconde au tempo de travail. */
+  scrollSpeed: number;
+}
+
 export interface Song {
   id: string;
   title: string;
@@ -48,6 +57,7 @@ export interface Song {
   tags: string[];
   chords: string[];
   origin: SongOrigin;
+  practice: SongPracticePrefs;
   createdAt: string;
   updatedAt: string;
 }

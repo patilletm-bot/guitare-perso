@@ -124,3 +124,29 @@ describe('restauration atomique', () => {
     expect(serializeExport(await buildExport(db, new Date(0)))).toBe(before);
   });
 });
+
+describe('migration du schéma 1 vers 2', () => {
+  it('un export en schéma 1 s’importe et reçoit les préférences de pratique par défaut', async () => {
+    const v1 = sampleTables();
+    const { practice: _drop, ...song } = v1.songs[0]!;
+    const file = { format: 'guitare-perso', schemaVersion: 1, exportedAt: '2026-12-21T10:00:00.000Z', app: 'Guitare perso 0.1.0', tables: { ...v1, songs: [song] } };
+    const db = freshDb();
+    await importFromText(db, JSON.stringify(file));
+    expect((await db.songs.get('song-1'))!.practice).toEqual({ transpose: 0, simplify: false, scrollSpeed: 20 });
+  });
+
+  it('une base en version 1 est migrée à l’ouverture', async () => {
+    const Dexie = (await import('dexie')).default;
+    const name = `test-migration-${Date.now()}`;
+    const old = new Dexie(name);
+    old.version(1).stores({ songs: 'id, title, artist, status, difficulty, *chords, updatedAt' });
+    const { practice: _p, ...song } = sampleTables().songs[0]!;
+    await old.table('songs').add(song);
+    old.close();
+    const { createDb: make } = await import('./db');
+    const db = make(name);
+    dbs.push(db);
+    expect((await db.songs.get('song-1'))!.practice).toEqual({ transpose: 0, simplify: false, scrollSpeed: 20 });
+    expect(db.verno).toBe(SCHEMA_VERSION);
+  });
+});

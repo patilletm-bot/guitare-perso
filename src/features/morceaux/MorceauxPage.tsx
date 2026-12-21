@@ -1,35 +1,118 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Upcoming } from '../../app/Upcoming';
+import { db } from '../../data/db';
+import { EMPTY_FILTER, filterSongs, masteredSymbols, STATUS_LABELS, type LibraryFilter } from './library';
+import { createPlaylist } from './songs';
 
 export function MorceauxPage() {
+  const songs = useLiveQuery(() => db.songs.toArray(), []);
+  const chordProgress = useLiveQuery(() => db.chordProgress.toArray(), []) ?? [];
+  const playlists = useLiveQuery(() => db.playlists.toArray(), []) ?? [];
+  const [f, setF] = useState<LibraryFilter>(EMPTY_FILTER);
+  const [playlistId, setPlaylistId] = useState('');
+  const [newList, setNewList] = useState('');
+  const mastered = masteredSymbols(chordProgress);
+  const set = (patch: Partial<LibraryFilter>) => setF((x) => ({ ...x, ...patch }));
+  const pl = playlists.find((p) => p.id === playlistId);
+  const shown = filterSongs(songs ?? [], { ...f, playlistSongIds: pl ? pl.songIds : null }, mastered);
+  const keys = [...new Set((songs ?? []).map((s) => s.key).filter((k): k is string => !!k))].sort();
+  const filtered = JSON.stringify(f) !== JSON.stringify(EMPTY_FILTER) || !!pl;
+
   return (
     <>
+      <div className="row">
+        <Link to="/morceaux/importer" className="btn primary">+ Importer une tablature</Link>
+        <Link to="/outils/accords" className="btn">Accords</Link>
+        <Link to="/outils/transposeur" className="btn">Transposeur</Link>
+      </div>
+
+      <div className="field" style={{ marginTop: '1rem' }}>
+        <label htmlFor="song-search">Rechercher</label>
+        <input id="song-search" type="search" value={f.query} onChange={(e) => set({ query: e.target.value })} placeholder="Titre, artiste, étiquette" />
+      </div>
+      <div className="chips" role="group" aria-label="Statut">
+        {(['tous', 'a-apprendre', 'en-cours', 'maitrise'] as const).map((s) => (
+          <button key={s} type="button" className={`chip${f.status === s ? ' on' : ''}`} aria-pressed={f.status === s} onClick={() => set({ status: s })}>
+            {s === 'tous' ? 'Tous' : STATUS_LABELS[s]}
+          </button>
+        ))}
+        <button type="button" className={`chip${f.favoritesOnly ? ' on' : ''}`} aria-pressed={f.favoritesOnly} onClick={() => set({ favoritesOnly: !f.favoritesOnly })}>★ Favoris</button>
+        <button type="button" className={`chip${f.playableOnly ? ' on' : ''}`} aria-pressed={f.playableOnly} onClick={() => set({ playableOnly: !f.playableOnly })}>Avec mes accords maîtrisés</button>
+      </div>
+      <details className="more-filters">
+        <summary>Plus de filtres</summary>
+        <div className="form-grid">
+          <div className="field">
+            <label htmlFor="f-diff">Difficulté</label>
+            <select id="f-diff" value={f.difficulty ?? ''} onChange={(e) => set({ difficulty: e.target.value ? Number(e.target.value) : null })}>
+              <option value="">Toutes</option>
+              {[1, 2, 3, 4, 5].map((d) => <option key={d} value={d}>{'●'.repeat(d)} ({d}/5)</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="f-key">Tonalité</label>
+            <select id="f-key" value={f.key ?? ''} onChange={(e) => set({ key: e.target.value || null })}>
+              <option value="">Toutes</option>
+              {keys.map((k) => <option key={k} value={k}>{k}</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="f-tempo">Tempo maximum</label>
+            <select id="f-tempo" value={f.maxTempo ?? ''} onChange={(e) => set({ maxTempo: e.target.value ? Number(e.target.value) : null })}>
+              <option value="">Tous</option>
+              {[60, 80, 100, 120, 140].map((t) => <option key={t} value={t}>{t} BPM</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="f-list">Playlist ou setlist</label>
+            <select id="f-list" value={playlistId} onChange={(e) => setPlaylistId(e.target.value)}>
+              <option value="">Toute la bibliothèque</option>
+              {playlists.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </div>
+        </div>
+      </details>
+      {filtered && (
+        <button type="button" className="btn small" onClick={() => { setF(EMPTY_FILTER); setPlaylistId(''); }}>Effacer les filtres</button>
+      )}
+
+      <h2>{pl ? pl.name : 'Mes morceaux'} ({shown.length})</h2>
+      {songs && songs.length === 0 && <p className="muted">Ta bibliothèque est vide. Importe une tablature pour commencer.</p>}
+      {songs && songs.length > 0 && shown.length === 0 && <p className="muted">Aucun morceau ne correspond à ces filtres.</p>}
       <ul className="list">
-        <li>
-          <Link to="/outils/accords" className="list-item">
-            <span className="grow">
-              <strong>Accords</strong>
-              <span className="muted block">Schémas, variantes simplifiées et écoute.</span>
-            </span>
-          </Link>
-        </li>
-        <li>
-          <Link to="/outils/transposeur" className="list-item">
-            <span className="grow">
-              <strong>Transposeur et capodastre</strong>
-              <span className="muted block">Pour jouer un morceau dans une autre tonalité.</span>
-            </span>
-          </Link>
-        </li>
+        {shown.map((s) => (
+          <li key={s.id}>
+            <Link to={`/morceaux/${s.id}`} className="list-item">
+              <span className="grow">
+                <strong>{s.favorite ? '★ ' : ''}{s.title}</strong>
+                <span className="muted block">
+                  {s.artist}{s.artist ? ' · ' : ''}{STATUS_LABELS[s.status]} · {'●'.repeat(s.difficulty)}
+                  {s.chords.length ? ` · ${s.chords.join(' ')}` : ''}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
       </ul>
-      <Upcoming
-        step={3}
-        items={[
-          '« What’s Up » de 4 Non Blondes préchargé : A → Bm → D → A, rythme ↓ ↓↑ ↑↓↑.',
-          'Import d’une tablature par copier-coller, nettoyage visible et corrigeable.',
-          'Mode pratique : défilement, boucle A-B, tempo progressif, transposition, simplification.',
-        ]}
-      />
+
+      <section className="card" aria-labelledby="playlists">
+        <h2 id="playlists">Playlists et setlists</h2>
+        <ul className="list">
+          {playlists.map((p) => (
+            <li key={p.id}>
+              <Link to={`/morceaux/listes/${p.id}`} className="list-item">
+                <span className="grow">{p.name} <span className="muted">· {p.kind === 'setlist' ? 'setlist' : 'playlist'} · {p.songIds.length} morceau{p.songIds.length > 1 ? 'x' : ''}</span></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <form className="row" onSubmit={async (e) => { e.preventDefault(); if (newList.trim()) { await createPlaylist(db, newList, 'playlist'); setNewList(''); } }}>
+          <label htmlFor="new-list" className="sr-only">Nom de la nouvelle liste</label>
+          <input id="new-list" type="text" className="input grow" value={newList} onChange={(e) => setNewList(e.target.value)} placeholder="Nom de la nouvelle liste" />
+          <button type="submit" className="btn" disabled={!newList.trim()}>Créer</button>
+        </form>
+      </section>
     </>
   );
 }

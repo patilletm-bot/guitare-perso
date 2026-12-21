@@ -33,6 +33,7 @@ L'appli se met à jour toute seule : quand une nouvelle version est en ligne, el
 
 - **Parcours** : 10 jalons du grand débutant en électrique, tous ouverts, avec leçons (objectif, pourquoi, pas à pas, schéma, vigilance, critère) et un test court pour valider chaque jalon.
 - **Exercices** : 18 exercices avec tablature, tempos de départ et cible, métronome intégré et bilan « propre / pas encore » ; suggestion du jour par répétition espacée ; 3 routines guidées (7, 20 et 20 minutes) avec minuteur, enregistrées comme séances.
+- **Morceaux** : bibliothèque personnelle (recherche, filtres, favoris, playlists et setlists), import de tablature par copier-coller avec nettoyage affiché ligne par ligne et annulable, plusieurs versions par morceau avec indicateur de confiance, export texte. Mode pratique : défilement automatique, boucle A-B, tempo progressif, décompte, transposition, simplification signalée par un astérisque, écran maintenu allumé. « What's Up » est préchargé (grille, rythme, doigtés, tempos ; sans paroles).
 - **Outils** : 40 accords avec schémas, variantes simplifiées signalées et écoute synthétisée ; gammes sur le manche (5 gammes, 12 tonalités) ; transposeur avec suggestion de capodastre.
 - **Réglages** : mode gaucher, accordage, taille du texte, objectif hebdomadaire, sauvegarde.
 

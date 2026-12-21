@@ -14,6 +14,11 @@ import { AccordsPage } from '../features/accords/AccordsPage';
 import { ChordPage } from '../features/accords/ChordPage';
 import { GammesPage } from '../features/outils/GammesPage';
 import { TransposeurPage } from '../features/outils/TransposeurPage';
+import { ImportPage } from '../features/morceaux/ImportPage';
+import { SongPage } from '../features/morceaux/SongPage';
+import { VersionPage } from '../features/morceaux/VersionPage';
+import { PracticePage } from '../features/morceaux/PracticePage';
+import { PlaylistPage } from '../features/morceaux/PlaylistPage';
 
 // Routeur par hash : fonctionne à l'identique sur GitHub Pages, hors ligne et dans Capacitor.
 const router = createHashRouter([
@@ -29,6 +34,11 @@ const router = createHashRouter([
       { path: 'exercices/routine/:routineId', element: <RoutinePage /> },
       { path: 'exercices/:exerciseId', element: <ExercisePage /> },
       { path: 'morceaux', element: <MorceauxPage /> },
+      { path: 'morceaux/importer', element: <ImportPage /> },
+      { path: 'morceaux/listes/:playlistId', element: <PlaylistPage /> },
+      { path: 'morceaux/:songId', element: <SongPage /> },
+      { path: 'morceaux/:songId/pratique', element: <PracticePage /> },
+      { path: 'morceaux/:songId/versions/:versionId', element: <VersionPage /> },
       { path: 'outils', element: <OutilsPage /> },
       { path: 'outils/accords', element: <AccordsPage /> },
       { path: 'outils/accords/:chordId', element: <ChordPage /> },

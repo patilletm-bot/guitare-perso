@@ -13,7 +13,7 @@ export function sampleTables(): { [K in keyof Tables]: Tables[K][] } {
       id: 'song-1', title: "What's Up", artist: '4 Non Blondes', key: 'A', capo: 0, tuning: 'standard',
       originalTempo: 134, workTempo: 72, difficulty: 2, status: 'en-cours', progress: 30,
       notes: 'Bm7 pour commencer — « accents » et émojis 🎸 conservés', nextStep: 'Boucle propre à 80 BPM',
-      favorite: true, tags: ['premier morceau'], chords: ['A', 'Bm', 'D'], origin: 'precharge', createdAt: t, updatedAt: t,
+      favorite: true, tags: ['premier morceau'], chords: ['A', 'Bm', 'D'], origin: 'precharge', practice: { transpose: 0, simplify: true, scrollSpeed: 20 }, createdAt: t, updatedAt: t,
     }],
     songVersions: [{
       id: 'ver-1', songId: 'song-1', label: 'Version de travail', source: 'saisie personnelle', importedAt: t,

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SCHEMA_VERSION, type GuitareDb } from './db';
+import { DEFAULT_PRACTICE, SCHEMA_VERSION, type GuitareDb } from './db';
 import { EXPORT_FORMAT, exportFileSchema, type ExportFile } from './schemas';
 import { TABLE_NAMES, type TableName } from './types';
 
@@ -15,7 +15,7 @@ export async function buildExport(db: GuitareDb, now = new Date()): Promise<Expo
   });
   return {
     format: EXPORT_FORMAT,
-    schemaVersion: SCHEMA_VERSION as 1,
+    schemaVersion: SCHEMA_VERSION as 2,
     exportedAt: now.toISOString(),
     app: APP_LABEL,
     tables: tables as ExportFile['tables'],
@@ -41,11 +41,18 @@ export class ImportError extends Error {
   }
 }
 
-/**
- * Migrations du format d'export : chaque entrée transforme un fichier de la version N vers N + 1.
- * Vide en version 1 ; la prochaine évolution du schéma y ajoutera `1: (f) => …`.
- */
-const EXPORT_MIGRATIONS: Record<number, (file: Record<string, unknown>) => Record<string, unknown>> = {};
+/** Migrations du format d'export : chaque entrée transforme un fichier de la version N vers N + 1. */
+const EXPORT_MIGRATIONS: Record<number, (file: Record<string, unknown>) => Record<string, unknown>> = {
+  1: (file) => {
+    const tables = (file.tables ?? {}) as Record<string, unknown>;
+    const songs = Array.isArray(tables.songs) ? tables.songs : [];
+    return {
+      ...file,
+      schemaVersion: 2,
+      tables: { ...tables, songs: songs.map((s: Record<string, unknown>) => ({ practice: { ...DEFAULT_PRACTICE }, ...s })) },
+    };
+  },
+};
 
 export function migrateExport(raw: unknown): unknown {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return raw;

@@ -30,6 +30,7 @@ export function AujourdhuiPage() {
   const sessions = useLiveQuery(() => db.sessions.where('startedAt').aboveOrEqual(weekStart).toArray(), [weekStart]) ?? [];
   const week = summarizeWeek(sessions);
   const lastExercise = settings.lastExerciseId ? getExercise(settings.lastExerciseId) : undefined;
+  const lastSong = useLiveQuery(() => (settings.lastSongId ? db.songs.get(settings.lastSongId) : undefined), [settings.lastSongId]);
 
   return (
     <>
@@ -49,6 +50,11 @@ export function AujourdhuiPage() {
               {r.title}
             </Link>
           ))}
+          {lastSong && (
+            <Link to={`/morceaux/${lastSong.id}/pratique`} className="btn">
+              Reprendre le morceau : {lastSong.title}
+            </Link>
+          )}
           {lastExercise && (
             <Link to={`/exercices/${lastExercise.id}`} className="btn">
               Reprendre : {lastExercise.title}
@@ -58,7 +64,7 @@ export function AujourdhuiPage() {
       </section>
       <Upcoming
         step={4}
-        items={['Séance du jour composée pour toi en un appui : 7, 15 ou 25 minutes.', 'Reprise du dernier morceau travaillé (avec la bibliothèque de morceaux, étape 3).']}
+        items={['Séance du jour composée pour toi en un appui : 7, 15 ou 25 minutes, avec ton morceau en cours.', 'Historique, statistiques et série de jours.']}
       />
     </>
   );

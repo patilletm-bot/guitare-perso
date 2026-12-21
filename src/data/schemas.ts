@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** Schémas de validation de l'export, alignés sur `types.ts` (version 1). */
+/** Schémas de validation de l'export, alignés sur `types.ts` (version 2). */
 
 const isoDate = z.iso.datetime({ offset: true });
 const rating = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]);
@@ -44,6 +44,11 @@ export const songSchema = z.strictObject({
   tags: z.array(z.string()),
   chords: z.array(z.string()),
   origin: z.enum(['precharge', 'importe', 'saisi']),
+  practice: z.strictObject({
+    transpose: z.number().int().min(-11).max(11),
+    simplify: z.boolean(),
+    scrollSpeed: z.number().min(0).max(200),
+  }),
   createdAt: isoDate,
   updatedAt: isoDate,
 });
@@ -156,7 +161,7 @@ export const EXPORT_FORMAT = 'guitare-perso';
 
 export const exportFileSchema = z.strictObject({
   format: z.literal(EXPORT_FORMAT),
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2),
   exportedAt: isoDate,
   app: z.string(),
   tables: z.strictObject({
