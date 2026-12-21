@@ -13,6 +13,8 @@ export const SECTIONS = [
 
 function titleFor(pathname: string): string {
   if (pathname.startsWith('/reglages')) return 'Réglages';
+  if (pathname.startsWith('/suivi')) return 'Suivi';
+  if (pathname.startsWith('/seance')) return 'Séance du jour';
   const section = [...SECTIONS].reverse().find((s) => (s.path === '/' ? pathname === '/' : pathname.startsWith(s.path)));
   return section?.label ?? 'Guitare perso';
 }

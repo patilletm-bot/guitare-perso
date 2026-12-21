@@ -12,7 +12,7 @@ test('routine express de 7 minutes de bout en bout, enregistrée dans la semaine
     await expect(page.getByRole('timer')).toContainText('Temps écoulé');
     await page.getByRole('button', { name: /^Fait, / }).click();
   }
-  await expect(page.getByRole('heading', { name: 'Bravo, routine terminée' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Bravo, séance terminée' })).toBeVisible();
   await page.getByRole('radio', { name: 'Bien' }).click();
   await page.getByLabel('Objectif pour la prochaine fois').fill('Bm7 plus rapide');
   await page.getByRole('button', { name: 'Enregistrer la séance' }).click();

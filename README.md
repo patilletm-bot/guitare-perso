@@ -34,14 +34,16 @@ L'appli se met à jour toute seule : quand une nouvelle version est en ligne, el
 - **Parcours** : 10 jalons du grand débutant en électrique, tous ouverts, avec leçons (objectif, pourquoi, pas à pas, schéma, vigilance, critère) et un test court pour valider chaque jalon.
 - **Exercices** : 18 exercices avec tablature, tempos de départ et cible, métronome intégré et bilan « propre / pas encore » ; suggestion du jour par répétition espacée ; 3 routines guidées (7, 20 et 20 minutes) avec minuteur, enregistrées comme séances.
 - **Morceaux** : bibliothèque personnelle (recherche, filtres, favoris, playlists et setlists), import de tablature par copier-coller avec nettoyage affiché ligne par ligne et annulable, plusieurs versions par morceau avec indicateur de confiance, export texte. Mode pratique : défilement automatique, boucle A-B, tempo progressif, décompte, transposition, simplification signalée par un astérisque, écran maintenu allumé. « What's Up » est préchargé (grille, rythme, doigtés, tempos ; sans paroles).
-- **Outils** : 40 accords avec schémas, variantes simplifiées signalées et écoute synthétisée ; gammes sur le manche (5 gammes, 12 tonalités) ; transposeur avec suggestion de capodastre.
+- **Aujourd'hui** : séance du jour en un appui (7, 15 ou 25 minutes), composée de l'échauffement, des exercices à revoir en priorité et du morceau en cours ; durées ajustables avant de lancer.
+- **Suivi** (depuis Aujourd'hui) : minutes des 7 derniers jours et des 8 dernières semaines face à l'objectif, jours joués dans la semaine, série de jours sans culpabilisation, répartition par axe de travail, meilleurs tempos propres, morceaux en cours, historique des séances avec suppression.
+- **Outils** : accordeur chromatique au micro (standard, drop D, demi-ton plus bas ; corde auto ou choisie ; écart en cents et niveau de confiance, causes probables quand la lecture est incertaine) ; notes de référence synthétisées ; métronome (tap tempo, noires à doubles croches, triolets, 2/4, 3/4, 4/4, 6/8, accent) ; minuteur enregistrable en séance libre ; 40 accords avec schémas, variantes simplifiées signalées et écoute synthétisée ; gammes sur le manche (5 gammes, 12 tonalités) ; transposeur avec suggestion de capodastre.
 - **Réglages** : mode gaucher, accordage, taille du texte, objectif hebdomadaire, sauvegarde.
 
 ## Confidentialité
 
 - Aucun serveur applicatif, aucun compte, aucune mesure d'audience, aucune publicité.
 - GitHub Pages ne sert qu'à télécharger l'appli. Ensuite, elle n'émet plus aucune requête réseau (vérifié par un test automatique).
-- Le micro (étapes 4 et 5) ne s'allume que sur appui explicite ; le son est analysé en direct sur le téléphone, jamais enregistré ni envoyé.
+- Le micro ne s'allume que sur appui explicite (« Activer le micro ») et se coupe en quittant la page ; le son est analysé en direct sur le téléphone, jamais enregistré ni envoyé.
 
 ## Développement
 
@@ -66,8 +68,9 @@ Pour tester sur le téléphone pendant le développement, branche-le en USB avec
 | --- | --- |
 | `src/app` | Coquille : navigation en cinq sections, mise en page, réglages partagés |
 | `src/features/*` | Un dossier par domaine : aujourdhui, parcours, exercices, morceaux, outils, suivi, reglages |
+| `src/audio` | Web Audio : métronome sur l'horloge audio, sons synthétisés, détection de hauteur YIN, micro |
 | `src/data` | Base locale Dexie (schéma versionné), validation, export et import JSON |
-| `src/platform` | Accès au navigateur (fichiers, stockage, plus tard écran allumé et micro) : seule couche à adapter pour Capacitor |
+| `src/platform` | Accès au navigateur (fichiers, stockage, écran allumé) : seule couche à adapter pour Capacitor |
 | `e2e` | Tests Playwright des parcours critiques |
 | `docs` | Cahier des charges, format d'export |
 

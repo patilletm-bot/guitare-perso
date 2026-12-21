@@ -19,6 +19,12 @@ import { SongPage } from '../features/morceaux/SongPage';
 import { VersionPage } from '../features/morceaux/VersionPage';
 import { PracticePage } from '../features/morceaux/PracticePage';
 import { PlaylistPage } from '../features/morceaux/PlaylistPage';
+import { AccordeurPage } from '../features/outils/AccordeurPage';
+import { MetronomePage } from '../features/outils/MetronomePage';
+import { NotesReferencePage } from '../features/outils/NotesReferencePage';
+import { MinuteurPage } from '../features/outils/MinuteurPage';
+import { SeancePage } from '../features/seance/SeancePage';
+import { SuiviPage } from '../features/suivi/SuiviPage';
 
 // Routeur par hash : fonctionne à l'identique sur GitHub Pages, hors ligne et dans Capacitor.
 const router = createHashRouter([
@@ -44,6 +50,12 @@ const router = createHashRouter([
       { path: 'outils/accords/:chordId', element: <ChordPage /> },
       { path: 'outils/gammes', element: <GammesPage /> },
       { path: 'outils/transposeur', element: <TransposeurPage /> },
+      { path: 'outils/accordeur', element: <AccordeurPage /> },
+      { path: 'outils/metronome', element: <MetronomePage /> },
+      { path: 'outils/notes', element: <NotesReferencePage /> },
+      { path: 'outils/minuteur', element: <MinuteurPage /> },
+      { path: 'seance/:minutes', element: <SeancePage /> },
+      { path: 'suivi', element: <SuiviPage /> },
       { path: 'reglages', element: <ReglagesPage /> },
       { path: '*', element: <AujourdhuiPage /> },
     ],

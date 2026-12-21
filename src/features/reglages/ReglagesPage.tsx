@@ -201,7 +201,7 @@ export function ReglagesPage() {
           <li>Aucun compte, aucun serveur, aucune publicité, aucune mesure d’audience.</li>
           <li>Tes données restent dans ce téléphone, dans la base locale du navigateur.</li>
           <li>Après l’installation, l’appli fonctionne en mode avion et n’envoie rien sur Internet.</li>
-          <li>Le micro, quand il arrivera, ne s’allumera que si tu appuies sur un bouton d’écoute. Le son sera analysé en direct sur le téléphone, jamais enregistré ni envoyé.</li>
+          <li>Le micro (accordeur) ne s’allume que lorsque tu appuies sur « Activer le micro » et se coupe dès que tu quittes la page. Le son est analysé en direct sur le téléphone, jamais enregistré ni envoyé.</li>
         </ul>
         <p className="muted">Guitare perso, version 0.1.0</p>
       </section>

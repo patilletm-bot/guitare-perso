@@ -76,7 +76,7 @@ export const MILESTONES: readonly Milestone[] = [
           'Joue une corde, laisse-la sonner, lis l’écart. Si la note est trop basse, tends la corde ; trop haute, détends-la puis remonte.',
           'Remonte toujours vers la note : la mécanique tient mieux l’accord.',
           'Refais un tour complet : accorder une corde modifie un peu les autres.',
-          'L’accordeur au micro arrive à l’étape 4 ; d’ici là, utilise ton accordeur habituel.',
+          'Utilise l’accordeur de l’onglet Outils (micro du téléphone) ou ses notes de référence pour accorder à l’oreille.',
         ],
         visual: null,
         vigilance: ['Tourne doucement : un quart de tour change beaucoup la note sur les cordes aiguës.'],
