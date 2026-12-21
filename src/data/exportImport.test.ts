@@ -150,3 +150,27 @@ describe('migration du schéma 1 vers 2', () => {
     expect(db.verno).toBe(SCHEMA_VERSION);
   });
 });
+
+describe('migration du schéma 2 vers 3', () => {
+  it('un export en schéma 2 perd la latence d’étalonnage et garde le reste', async () => {
+    const t = sampleTables();
+    const settings = { ...t.settings[0]!, calibration: { ...t.settings[0]!.calibration!, latencyMs: 42 } };
+    const file = { format: 'guitare-perso', schemaVersion: 2, exportedAt: '2026-12-21T10:00:00.000Z', app: 'Guitare perso 0.1.0', tables: { ...t, settings: [settings] } };
+    const db = freshDb();
+    await importFromText(db, JSON.stringify(file));
+    expect((await db.settings.get('settings'))!.calibration).toEqual(t.settings[0]!.calibration);
+  });
+
+  it('une base en version 2 est migrée à l’ouverture', async () => {
+    const Dexie = (await import('dexie')).default;
+    const name = `test-migration-v2-${Date.now()}`;
+    const old = new Dexie(name);
+    old.version(2).stores({ settings: 'id' });
+    await old.table('settings').add({ ...sampleTables().settings[0]!, calibration: { at: '2026-12-21T10:00:00.000Z', inputLevelDb: -20, noiseFloorDb: -60, latencyMs: 30 } });
+    old.close();
+    const { createDb: make } = await import('./db');
+    const db = make(name);
+    dbs.push(db);
+    expect((await db.settings.get('settings'))!.calibration).toEqual({ at: '2026-12-21T10:00:00.000Z', inputLevelDb: -20, noiseFloorDb: -60 });
+  });
+});

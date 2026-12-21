@@ -18,7 +18,6 @@ export const settingsSchema = z.strictObject({
       at: isoDate,
       inputLevelDb: z.number(),
       noiseFloorDb: z.number(),
-      latencyMs: z.number(),
     })
     .nullable(),
   lastSongId: z.string().nullable(),
@@ -161,7 +160,7 @@ export const EXPORT_FORMAT = 'guitare-perso';
 
 export const exportFileSchema = z.strictObject({
   format: z.literal(EXPORT_FORMAT),
-  schemaVersion: z.literal(2),
+  schemaVersion: z.literal(3),
   exportedAt: isoDate,
   app: z.string(),
   tables: z.strictObject({

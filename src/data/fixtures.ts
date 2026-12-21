@@ -6,7 +6,7 @@ export function sampleTables(): { [K in keyof Tables]: Tables[K][] } {
   return {
     settings: [{
       id: 'settings', textScale: 1.15, weeklyGoalMinutes: 120, weeklyGoalSessions: 6, leftHanded: true,
-      preferredTuning: 'drop-d', calibration: { at: t, inputLevelDb: -18.5, noiseFloorDb: -62, latencyMs: 42 },
+      preferredTuning: 'drop-d', calibration: { at: t, inputLevelDb: -18.5, noiseFloorDb: -62 },
       lastSongId: 'song-1', lastExerciseId: 'ex-chromatique', lastExportAt: null,
     }],
     songs: [{

@@ -7,11 +7,13 @@
 export type TextScale = 1 | 1.15 | 1.3;
 export type TuningId = 'standard' | 'drop-d' | 'demi-ton-bas';
 
+/** Étalonnage du micro (étape 5) : sert à régler les seuils de détection d'attaque. */
 export interface Calibration {
   at: string;
+  /** Niveau typique d'une corde pincée, en dB. */
   inputLevelDb: number;
+  /** Bruit de fond de la pièce, en dB. */
   noiseFloorDb: number;
-  latencyMs: number;
 }
 
 export interface Settings {

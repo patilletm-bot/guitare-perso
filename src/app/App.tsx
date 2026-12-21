@@ -25,6 +25,11 @@ import { NotesReferencePage } from '../features/outils/NotesReferencePage';
 import { MinuteurPage } from '../features/outils/MinuteurPage';
 import { SeancePage } from '../features/seance/SeancePage';
 import { SuiviPage } from '../features/suivi/SuiviPage';
+import { DiagnosticPage } from '../features/diagnostic/DiagnosticPage';
+import { CalibrationPage } from '../features/diagnostic/CalibrationPage';
+import { NoteCheckPage } from '../features/diagnostic/NoteCheckPage';
+import { PosturePage } from '../features/diagnostic/PosturePage';
+import { ChordCheckPage } from '../features/diagnostic/ChordCheckPage';
 
 // Routeur par hash : fonctionne à l'identique sur GitHub Pages, hors ligne et dans Capacitor.
 const router = createHashRouter([
@@ -48,6 +53,11 @@ const router = createHashRouter([
       { path: 'outils', element: <OutilsPage /> },
       { path: 'outils/accords', element: <AccordsPage /> },
       { path: 'outils/accords/:chordId', element: <ChordPage /> },
+      { path: 'outils/accords/:chordId/verifier', element: <ChordCheckPage /> },
+      { path: 'outils/diagnostic', element: <DiagnosticPage /> },
+      { path: 'outils/diagnostic/etalonnage', element: <CalibrationPage /> },
+      { path: 'outils/diagnostic/note', element: <NoteCheckPage /> },
+      { path: 'outils/diagnostic/posture', element: <PosturePage /> },
       { path: 'outils/gammes', element: <GammesPage /> },
       { path: 'outils/transposeur', element: <TransposeurPage /> },
       { path: 'outils/accordeur', element: <AccordeurPage /> },

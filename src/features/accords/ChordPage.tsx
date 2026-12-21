@@ -51,6 +51,8 @@ export function ChordPage() {
             <button type="button" className="btn primary" onClick={() => playNotes(midis, 0.035)}>▶ Écouter gratté</button>
             <button type="button" className="btn" onClick={() => playNotes(midis, 0.45)}>▶ Corde par corde</button>
           </div>
+          <Link to={`/outils/accords/${encodeURIComponent(shape.id)}/verifier`} className="btn primary">Vérifier cet accord</Link>
+          {progress?.lastCheckedAt && <p className="muted small">Dernière vérification : {new Date(progress.lastCheckedAt).toLocaleDateString('fr-FR')}</p>}
         </div>
       </div>
       <section className="card">

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 
 const TOOLS = [
+  { to: '/outils/diagnostic', title: 'Vérifier mon jeu', text: 'Accord corde par corde, note seule, posture : ce qui sonne mal et comment corriger.' },
   { to: '/outils/accordeur', title: 'Accordeur', text: 'Au micro, en direct : standard, drop D, demi-ton plus bas.' },
   { to: '/outils/metronome', title: 'Métronome', text: 'Tap tempo, subdivisions, accent, 2/4, 3/4, 4/4 et 6/8.' },
   { to: '/outils/notes', title: 'Notes de référence', text: 'Accorder à l’oreille, sans micro.' },

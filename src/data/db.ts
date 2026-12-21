@@ -15,7 +15,7 @@ import type {
 export const DB_NAME = 'guitare-perso';
 
 /** Version courante du schéma. Toute évolution ajoute une version et une migration dans `migrations.ts`. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export type GuitareDb = Dexie & {
   settings: EntityTable<Settings, 'id'>;
@@ -57,6 +57,19 @@ export const SCHEMA_HISTORY: Record<number, Record<string, string>> = {
     checks: 'id, at, target',
     meta: 'key',
   },
+  // Version 3 : l'étalonnage du micro ne garde plus de latence (jamais mesurée ni utilisée). Index inchangés.
+  3: {
+    settings: 'id',
+    songs: 'id, title, artist, status, difficulty, *chords, updatedAt',
+    songVersions: 'id, songId',
+    playlists: 'id, name',
+    sessions: 'id, startedAt, kind',
+    exerciseProgress: 'exerciseId, nextReviewAt',
+    lessonProgress: 'lessonId',
+    chordProgress: 'chordId',
+    checks: 'id, at, target',
+    meta: 'key',
+  },
 };
 
 export const DEFAULT_PRACTICE = { transpose: 0, simplify: false, scrollSpeed: 20 } as const;
@@ -66,6 +79,10 @@ const UPGRADES: Record<number, (tx: Transaction) => Promise<unknown>> = {
   2: (tx) =>
     tx.table('songs').toCollection().modify((song: Record<string, unknown>) => {
       if (!song.practice) song.practice = { ...DEFAULT_PRACTICE };
+    }),
+  3: (tx) =>
+    tx.table('settings').toCollection().modify((s: { calibration?: Record<string, unknown> | null }) => {
+      if (s.calibration) delete s.calibration.latencyMs;
     }),
 };
 

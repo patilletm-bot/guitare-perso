@@ -58,3 +58,18 @@ test('minuteur : séance libre enregistrée', async ({ page }) => {
   await expect(page.locator('.history')).toContainText('Impro en La mineur');
   await expect(page.locator('.axis-list')).toContainText('Pratique libre');
 });
+
+test('vérification sans micro et auto-vérification de posture', async ({ page }) => {
+  await page.goto('/#/outils/accords/Bm7/verifier');
+  await page.getByRole('radio', { name: 'Sans micro' }).click();
+  const diagnose = page.getByRole('button', { name: 'Voir le diagnostic' });
+  await expect(diagnose).toBeDisabled();
+  for (const n of [5, 3, 1]) await page.getByRole('radio', { name: `Corde ${n} : Sonne clair` }).click();
+  await page.getByRole('radio', { name: 'Corde 4 : Étouffée ou frise' }).click();
+  await page.getByRole('radio', { name: 'Corde 2 : Sonne clair' }).click();
+  await diagnose.click();
+  await expect(page.getByRole('region', { name: /Causes probables/ })).toContainText('Un doigt touche une corde à vide');
+  await page.getByRole('link', { name: 'Auto-vérification main gauche' }).first().click();
+  await page.getByRole('radio', { name: 'Non' }).nth(3).click();
+  await expect(page.getByText('Descends-le derrière le manche')).toBeVisible();
+});

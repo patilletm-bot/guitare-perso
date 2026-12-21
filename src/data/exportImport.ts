@@ -15,7 +15,7 @@ export async function buildExport(db: GuitareDb, now = new Date()): Promise<Expo
   });
   return {
     format: EXPORT_FORMAT,
-    schemaVersion: SCHEMA_VERSION as 2,
+    schemaVersion: SCHEMA_VERSION as 3,
     exportedAt: now.toISOString(),
     app: APP_LABEL,
     tables: tables as ExportFile['tables'],
@@ -50,6 +50,23 @@ const EXPORT_MIGRATIONS: Record<number, (file: Record<string, unknown>) => Recor
       ...file,
       schemaVersion: 2,
       tables: { ...tables, songs: songs.map((s: Record<string, unknown>) => ({ practice: { ...DEFAULT_PRACTICE }, ...s })) },
+    };
+  },
+  2: (file) => {
+    const tables = (file.tables ?? {}) as Record<string, unknown>;
+    const settings = Array.isArray(tables.settings) ? tables.settings : [];
+    return {
+      ...file,
+      schemaVersion: 3,
+      tables: {
+        ...tables,
+        settings: settings.map((s: Record<string, unknown>) => {
+          const cal = s.calibration as Record<string, unknown> | null | undefined;
+          if (!cal || typeof cal !== 'object') return s;
+          const { latencyMs: _dropped, ...rest } = cal;
+          return { ...s, calibration: rest };
+        }),
+      },
     };
   },
 };

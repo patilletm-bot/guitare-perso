@@ -309,3 +309,25 @@ input[type='range'] { width: 100%; accent-color: var(--accent); }
 .axis-value { text-align: right; font-variant-numeric: tabular-nums; }
 .history { list-style: none; padding: 0; margin: 0 0 0.8rem; }
 .history-item { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+
+/* ---- Étape 5 : vérification et diagnostic ---- */
+.big-prompt { font-size: 1.3rem; margin: 0.4rem 0; }
+.check-prompt { border-left: 3px solid var(--accent); padding-left: 0.8rem; margin: 0.6rem 0; }
+.string-results { list-style: none; padding: 0; margin: 0.8rem 0; display: grid; gap: 0.35rem; }
+.string-results li { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.35rem 0.5rem; border-radius: 8px; }
+.string-results li.current { background: var(--surface-2); outline: 2px solid var(--accent); }
+.chip.result-juste { border-color: var(--ok); color: var(--ok); }
+.chip.result-fausse, .chip.result-etouffee, .chip.result-manquante { border-color: var(--danger); color: var(--danger); }
+.chip.result-incertaine { border-color: var(--warn); color: var(--warn); }
+.diagnoses { padding-left: 1.2rem; display: grid; gap: 0.9rem; }
+.diagnoses p { margin: 0.3rem 0; }
+.self-check { list-style: none; padding: 0; display: grid; gap: 0.8rem; }
+.segmented.compact { margin: 0.3rem 0 0; }
+.segmented.compact .segment span { padding: 0.35rem 0.6rem; font-size: 0.9rem; }
+.posture-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.8rem; }
+.posture-list p { margin: 0 0 0.3rem; }
+.fix { border-left: 3px solid var(--warn); padding-left: 0.6rem; margin-top: 0.4rem !important; }
+.warn { color: var(--warn); }
+a.chip { text-decoration: none; color: var(--text); }
+.string-results .chip { min-height: 0; padding: 0.3rem 0.75rem; display: inline-flex; align-items: center; cursor: default; white-space: nowrap; }
+a.chip { display: inline-flex; align-items: center; }
