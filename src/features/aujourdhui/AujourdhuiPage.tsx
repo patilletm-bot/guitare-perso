@@ -12,7 +12,8 @@ import { GuitarArt } from '../../ui/GuitarArt';
 import { Icon } from '../../ui/Icon';
 import { Ring } from '../../ui/Ring';
 import { TONES } from '../../ui/tones';
-import { STATUS_LABELS } from '../morceaux/library';
+import { masteredSymbols, STATUS_LABELS } from '../morceaux/library';
+import { readiness } from '../morceaux/ready';
 
 const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const SHELF_SIZE = 10;
@@ -46,6 +47,8 @@ export function AujourdhuiPage() {
   const weekStart = startOfWeek(new Date()).toISOString();
   const sessions = useLiveQuery(() => db.sessions.where('startedAt').aboveOrEqual(weekStart).toArray(), [weekStart]) ?? [];
   const songs = useLiveQuery(() => db.songs.toArray(), []) ?? [];
+  const chordProgress = useLiveQuery(() => db.chordProgress.toArray(), []) ?? [];
+  const ready = readiness(songs, masteredSymbols(chordProgress));
   const week = summarizeWeek(sessions);
   const lastExercise = settings.lastExerciseId ? getExercise(settings.lastExerciseId) : undefined;
   const lastSong = songs.find((s) => s.id === settings.lastSongId);
@@ -144,6 +147,18 @@ export function AujourdhuiPage() {
             </Link>
           </li>
         )}
+        <li>
+          <Link to="/morceaux/prets" className="list-item">
+            <span className="thumb" data-tone="surf"><Icon name="check" size={24} /></span>
+            <span className="grow">
+              <strong>Prêt à jouer</strong>
+              <span className="muted small block">
+                {ready.ready.length + ready.oneAway.length === 0 ? 'Les morceaux que tu peux jouer avec tes accords'
+                  : `${ready.ready.length} morceau${ready.ready.length > 1 ? 'x' : ''} avec tes accords, ${ready.oneAway.length} à un accord près`}
+              </span>
+            </span>
+          </Link>
+        </li>
         <li>
           <Link to="/outils/minuteur" className="list-item">
             <span className="thumb" data-tone="cream"><Icon name="timer" size={24} /></span>

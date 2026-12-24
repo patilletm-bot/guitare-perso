@@ -20,6 +20,7 @@ import { SongPage } from '../features/morceaux/SongPage';
 import { VersionPage } from '../features/morceaux/VersionPage';
 import { PracticePage } from '../features/morceaux/PracticePage';
 import { GroupePage } from '../features/groupe/GroupePage';
+import { PretsPage } from '../features/morceaux/PretsPage';
 const ScorePage = lazy(() => import('../features/partitions/ScorePage').then((m) => ({ default: m.ScorePage })));
 import { PlaylistPage } from '../features/morceaux/PlaylistPage';
 import { AccordeurPage } from '../features/outils/AccordeurPage';
@@ -49,6 +50,7 @@ const router = createHashRouter([
       { path: 'exercices/:exerciseId', element: <ExercisePage /> },
       { path: 'morceaux', element: <MorceauxPage /> },
       { path: 'morceaux/importer', element: <ImportPage /> },
+      { path: 'morceaux/prets', element: <PretsPage /> },
       { path: 'morceaux/listes/:playlistId', element: <PlaylistPage /> },
       { path: 'morceaux/:songId', element: <SongPage /> },
       { path: 'morceaux/:songId/pratique', element: <PracticePage /> },

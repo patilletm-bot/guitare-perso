@@ -574,3 +574,8 @@ code.block { display: block; white-space: pre-wrap; word-break: break-word; marg
 .strum-lane li.on { background: var(--accent); color: var(--accent-ink); }
 .strum-arrow { font-size: 1.9rem; font-weight: 800; line-height: 1.1; }
 .strum-count { font-size: 0.8rem; opacity: 0.8; }
+
+/* Prêt à jouer */
+.ready-banner { margin: 0.75rem 0; }
+.unlock + .unlock { border-top: 1px solid var(--border); padding-top: 0.6rem; }
+.unlock p { margin: 0.35rem 0 0; }

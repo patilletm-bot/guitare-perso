@@ -8,6 +8,7 @@ import { Cover } from '../../ui/Cover';
 import { Difficulty } from '../../ui/Difficulty';
 import { Icon } from '../../ui/Icon';
 import { createPlaylist } from './songs';
+import { readiness } from './ready';
 
 export function MorceauxPage() {
   const songs = useLiveQuery(() => db.songs.toArray(), []);
@@ -21,6 +22,7 @@ export function MorceauxPage() {
   const pl = playlists.find((p) => p.id === playlistId);
   const shown = filterSongs(songs ?? [], { ...f, playlistSongIds: pl ? pl.songIds : null }, mastered);
   const keys = [...new Set((songs ?? []).map((s) => s.key).filter((k): k is string => !!k))].sort();
+  const ready = readiness(songs ?? [], mastered);
   const filtered = JSON.stringify(f) !== JSON.stringify(EMPTY_FILTER) || !!pl;
 
   return (
@@ -75,6 +77,17 @@ export function MorceauxPage() {
       {filtered && (
         <button type="button" className="btn small clear-filters" onClick={() => { setF(EMPTY_FILTER); setPlaylistId(''); }}>Effacer les filtres</button>
       )}
+
+      <Link to="/morceaux/prets" className="list-item ready-banner">
+        <span className="thumb" data-tone="surf"><Icon name="check" size={24} /></span>
+        <span className="grow">
+          <strong className="block">Prêt à jouer</strong>
+          <span className="muted small block">
+            {mastered.size === 0 ? 'Coche les accords que tu sais faire pour voir tes morceaux'
+              : `${ready.ready.length} avec tes accords · ${ready.oneAway.length} à un accord près`}
+          </span>
+        </span>
+      </Link>
 
       <div className="section-head">
         <h2>{pl ? pl.name : 'Mes morceaux'} ({shown.length})</h2>
