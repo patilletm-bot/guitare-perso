@@ -5,12 +5,14 @@ import { db } from '../../data/db';
 import { BackLink } from '../../ui/BackLink';
 import { ImportEditor, type EditorState } from './ImportEditor';
 import { addVersion, createSongFromImport } from './songs';
-import { splitTitle, takeShare } from './share';
+import { findExisting, splitTitle, takeShare } from './share';
 
 export function ImportPage() {
   const [params] = useSearchParams();
-  const songId = params.get('morceau');
-  const song = useLiveQuery(() => (songId ? db.songs.get(songId) : undefined), [songId]);
+  const fixedSongId = params.get('morceau');
+  const allSongs = useLiveQuery(() => db.songs.orderBy('title').toArray(), []) ?? [];
+  // Choix « nouveau morceau » ou « version d'un morceau existant » (null = suivre la suggestion).
+  const [picked, setPicked] = useState<string | null>(null);
   const navigate = useNavigate();
   // Texte reçu par « Partager » depuis le navigateur (lu une seule fois).
   const [shared] = useState(() => (params.get('partage') ? takeShare(window.sessionStorage) : null));
@@ -19,6 +21,9 @@ export function ImportPage() {
   const [artist, setArtist] = useState(guess.artist);
   const [state, setState] = useState<EditorState>({ rawText: shared?.text ?? '', reverted: new Set(), source: shared?.source ?? '', label: '', reliability: null });
   const [saving, setSaving] = useState(false);
+  const suggestion = fixedSongId ? undefined : findExisting(allSongs, title, artist);
+  const songId = fixedSongId ?? (picked === null ? suggestion?.id ?? null : picked || null);
+  const song = allSongs.find((x) => x.id === songId);
 
   async function save() {
     setSaving(true);
@@ -34,12 +39,23 @@ export function ImportPage() {
 
   return (
     <>
-      <BackLink to={songId ? `/morceaux/${songId}` : '/morceaux'} label={song ? song.title : 'Morceaux'} />
-      <h2>{songId ? `Nouvelle version de « ${song?.title ?? ''} »` : 'Importer une tablature'}</h2>
+      <BackLink to={fixedSongId ? `/morceaux/${fixedSongId}` : '/morceaux'} label={fixedSongId && song ? song.title : 'Morceaux'} />
+      <h2>{fixedSongId ? `Nouvelle version de « ${song?.title ?? ''} »` : 'Importer une tablature'}</h2>
       {shared && <p role="status" className="ok">Texte reçu par partage. Vérifie le titre et l’artiste, puis enregistre : il reste sur ton téléphone.</p>}
       <p className="muted">
-        Le texte collé est conservé tel quel. Le nettoyage est affiché ligne par ligne et chaque transformation peut être annulée.
+        Accords seuls, accords au-dessus des paroles ou tablature : le texte collé est conservé tel quel et reste sur ton téléphone. Le nettoyage est affiché ligne par ligne et chaque transformation peut être annulée.
       </p>
+      {!fixedSongId && allSongs.length > 0 && (
+        <div className="field">
+          <label htmlFor="target">Enregistrer dans</label>
+          <select id="target" value={songId ?? ''} onChange={(e) => setPicked(e.target.value)}>
+            <option value="">Un nouveau morceau</option>
+            {allSongs.map((x) => <option key={x.id} value={x.id}>{x.title} · {x.artist}</option>)}
+          </select>
+          {songId && <p className="muted small">Le texte devient une nouvelle version de « {song?.title} », affichée dans la fiche et en mode Pratiquer. La fiche de travail reste disponible dans « Versions ».</p>}
+          {!songId && <p className="muted small">Si le morceau est déjà dans ta bibliothèque, choisis-le ici pour éviter un doublon.</p>}
+        </div>
+      )}
       {!songId && (
         <div className="form-grid">
           <div className="field">

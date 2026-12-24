@@ -34,3 +34,16 @@ test('import : ouvrir un fichier texte local', async ({ page }) => {
   await page.getByText('Ouvrir un fichier texte').locator('input[type=file]').setInputFiles({ name: 'riff.txt', mimeType: 'text/plain', buffer: Buffer.from('[Riff]\nE5 G5 A5') });
   await expect(page.getByLabel('Texte de la tablature (copier-coller)')).toHaveValue('[Riff]\nE5 G5 A5');
 });
+
+test('partage de paroles avec accords : ajouté comme version du morceau existant, sans doublon', async ({ page }) => {
+  const text = 'Em        C\nUne ligne de test inventée\nG         D\nUne autre ligne de test';
+  await page.goto(`/?title=${encodeURIComponent('Zombie - The Cranberries')}&text=${encodeURIComponent(text)}`);
+  await expect(page.getByLabel('Enregistrer dans')).toHaveValue('precharge-zombie');
+  await page.getByRole('button', { name: 'Enregistrer la version' }).click();
+  await expect(page).toHaveURL(/#\/morceaux\/precharge-zombie$/);
+  await expect(page.getByText('Fiche de travail', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Pratiquer' }).click();
+  await expect(page.getByText('Une ligne de test inventée')).toBeVisible();
+  await page.goto('/#/morceaux');
+  await expect(page.getByRole('heading', { name: /Mes morceaux \(99\)/ })).toBeVisible();
+});

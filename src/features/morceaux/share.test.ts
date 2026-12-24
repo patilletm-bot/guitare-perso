@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { captureShare, cleanTitle, readShare, splitTitle, takeShare } from './share';
+import { captureShare, cleanTitle, findExisting, readShare, splitTitle, takeShare } from './share';
 
 describe('partage vers l’appli', () => {
   it('lit le texte partagé et sépare l’adresse ajoutée en fin de texte', () => {
@@ -22,5 +22,24 @@ describe('partage vers l’appli', () => {
     expect(calls).toEqual(['/guitare-perso/#/morceaux/importer?partage=1']);
     expect(takeShare(sessionStorage)!.text).toBe('A D E');
     expect(takeShare(sessionStorage)).toBeNull();
+  });
+});
+
+describe('morceau déjà présent', () => {
+  const songs = [
+    { id: 'z', title: 'Zombie', artist: 'The Cranberries' },
+    { id: 'o', title: 'One', artist: 'Metallica' },
+    { id: 'n', title: 'Nothing Else Matters', artist: 'Metallica' },
+    { id: 'l', title: 'Livin’ on a Prayer', artist: 'Bon Jovi' },
+  ];
+  it('retrouve le morceau par son titre, sans tenir compte des accents ni de la ponctuation', () => {
+    expect(findExisting(songs, 'zombie')?.id).toBe('z');
+    expect(findExisting(songs, 'Livin on a prayer')?.id).toBe('l');
+    expect(findExisting(songs, 'Nothing else matters - Metallica')?.id).toBe('n');
+  });
+  it('n’invente pas de correspondance', () => {
+    expect(findExisting(songs, 'Creep')).toBeUndefined();
+    expect(findExisting(songs, 'Someone')).toBeUndefined();
+    expect(findExisting(songs, '')).toBeUndefined();
   });
 });

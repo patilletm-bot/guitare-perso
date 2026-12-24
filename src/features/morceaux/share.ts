@@ -60,3 +60,20 @@ export function takeShare(storage: Storage): SharedText | null {
     return null;
   }
 }
+
+function norm(s: string): string {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+/** Morceau déjà présent dont le titre correspond (pour ajouter une version plutôt qu'un doublon). */
+export function findExisting<T extends { id: string; title: string; artist: string }>(songs: readonly T[], title: string, artist = ''): T | undefined {
+  const t = norm(title);
+  if (t.length < 2) return undefined;
+  const a = norm(artist);
+  const same = songs.filter((s) => norm(s.title) === t);
+  if (same.length) return same.find((s) => a && norm(s.artist).includes(a)) ?? same[0];
+  // Titre partagé plus long (« Zombie The Cranberries ») : on cherche un titre connu qui y figure en entier.
+  return songs
+    .filter((s) => norm(s.title).length >= 4 && ` ${t} `.includes(` ${norm(s.title)} `))
+    .sort((x, y) => norm(y.title).length - norm(x.title).length)[0];
+}
