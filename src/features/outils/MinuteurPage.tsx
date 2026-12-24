@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { BackLink } from '../../ui/BackLink';
 import { db } from '../../data/db';
 import type { PracticeSession } from '../../data/types';
-import { playNotes } from '../../audio/pluck';
+import { playChime } from '../../audio/metronome';
 import { Icon } from '../../ui/Icon';
 import { Ring } from '../../ui/Ring';
 import { useWakeLock } from '../../platform/wakeLock';
@@ -42,7 +42,7 @@ export function MinuteurPage() {
   useEffect(() => {
     if (over && !chimed.current) {
       chimed.current = true;
-      playNotes([76, 83, 88], 0.15, 0.5);
+      playChime();
     }
   }, [over]);
 

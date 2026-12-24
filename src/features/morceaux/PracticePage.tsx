@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { db } from '../../data/db';
 import type { Song, SongPracticePrefs } from '../../data/types';
 import { suggestCapo, transposeChord } from '../../music/chords';
-import { playNotes } from '../../audio/pluck';
+import { playBeep } from '../../audio/metronome';
 import { clampBpm } from '../../audio/schedule';
 import { useWakeLock } from '../../platform/wakeLock';
 import { BackLink } from '../../ui/BackLink';
@@ -117,7 +117,7 @@ function Practice({ song, sections }: { song: Song; sections: import('../../data
     const startEl = loop.a !== null ? lineEl(loop.a) : document.querySelector<HTMLElement>('.practice .song-lines');
     if (startEl) window.scrollTo(0, startEl.getBoundingClientRect().top + window.scrollY - window.innerHeight * READING_LINE);
     const beat = 60000 / bpm;
-    [4, 3, 2, 1].forEach((n, i) => setTimeout(() => { setCount(n); playNotes([n === 4 ? 93 : 88], 0, 0.4); }, i * beat));
+    [4, 3, 2, 1].forEach((n, i) => setTimeout(() => { setCount(n); playBeep(n === 4 ? 'bar' : 'beat'); }, i * beat));
     setTimeout(() => { setCount(null); setPlaying(true); }, 4 * beat);
   }
 
@@ -142,7 +142,7 @@ function Practice({ song, sections }: { song: Song; sections: import('../../data
         </div>
       </header>
       {song.nextStep && <p className="next-step"><strong>Objectif :</strong> {song.nextStep}</p>}
-      <p><Link to={`/morceaux/${song.id}/groupe`} className="btn">Jouer avec le groupe (batterie et basse)</Link></p>
+      <p><Link to={`/morceaux/${song.id}/grille`} className="btn">Jouer sur la grille (accords et rythme qui défilent)</Link></p>
 
       <section className="card">
         <MetronomeControl initialBpm={bpm} onBpmChange={setBpm} />

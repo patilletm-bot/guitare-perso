@@ -30,7 +30,7 @@ export function ScoreFiles({ songId }: { songId: string }) {
   return (
     <section className="card" aria-labelledby="scores">
       <h3 id="scores">Partitions Guitar Pro</h3>
-      {files.length === 0 && <p className="muted small">Ajoute un fichier Guitar Pro (3 à 8) ou MusicXML : tu l’écoutes avec un curseur qui suit les notes, au ralenti et en boucle. Il reste sur ton téléphone.</p>}
+      {files.length === 0 && <p className="muted small">Ajoute un fichier Guitar Pro (3 à 8) ou MusicXML : un curseur suit les notes au tempo choisi, au ralenti et en boucle, avec le métronome. Il reste sur ton téléphone.</p>}
       <ul className="list">
         {files.map((f) => (
           <li key={f.id} className="version">

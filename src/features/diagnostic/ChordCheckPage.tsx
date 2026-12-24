@@ -4,11 +4,9 @@ import { db } from '../../data/db';
 import { getChord } from '../../content/chords';
 import { getTuning } from '../../music/tunings';
 import { midiName } from '../../music/notes';
-import { playNotes } from '../../audio/pluck';
 import { BackLink } from '../../ui/BackLink';
 import { ChordDiagram } from '../../ui/ChordDiagram';
 import { NotFound } from '../../ui/NotFound';
-import { Icon } from '../../ui/Icon';
 import { useSettings } from '../../app/useSettings';
 import { useWakeLock } from '../../platform/wakeLock';
 import { signalIssues } from '../../music/tuner';
@@ -169,7 +167,6 @@ export function ChordCheckPage() {
                 <li key={t.index}>
                   <div className="row">
                     <strong className="grow">Corde {6 - t.index} · {midiName(t.midi, flats)}</strong>
-                    <button type="button" className="btn small" onClick={() => playNotes([t.midi], 0, 0.8)} aria-label={`Écouter la note attendue sur la corde ${6 - t.index}`}><Icon name="play" size={18} /> Référence</button>
                   </div>
                   <fieldset className="segmented compact">
                     <legend className="sr-only">Corde {6 - t.index}</legend>

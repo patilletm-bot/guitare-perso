@@ -4,7 +4,7 @@ import { ROCK_PACK_2 } from '../../content/rockPack2';
 import { ROCK_PACK_3 } from '../../content/rockPack3';
 import { parseTab } from '../morceaux/tabParser';
 import { buildGrid, chordAt, positionOf, stepSeconds, suggestFeel } from './grid';
-import { PATTERNS, barEvents, bassMidi, countInEvents } from './patterns';
+import { PATTERNS } from './patterns';
 
 describe('grille pour le groupe', () => {
   it('une case « | … | » = une mesure ; plusieurs accords se partagent la mesure', () => {
@@ -32,29 +32,11 @@ describe('grille pour le groupe', () => {
   });
 });
 
-describe('motifs et calage', () => {
-  it('basse sur la basse de l’accord, entre Mi1 et Ré#2', () => {
-    expect(bassMidi('E')).toBe(28);
-    expect(bassMidi('A5')).toBe(33);
-    expect(bassMidi('D/F#')).toBe(30);
-    expect(bassMidi('Eb5')).toBe(39);
-  });
-  it('mesure rock : caisse claire sur 2 et 4, basse en croches qui suit le changement d’accord', () => {
-    const ev = barEvents('rock', { section: 'x', chords: ['A5', 'D5'] }, 0);
-    expect(ev.filter((e) => e.inst === 'snare').map((e) => e.step)).toEqual([4, 12]);
-    const bass = ev.filter((e) => e.inst === 'bass');
-    expect(bass).toHaveLength(8);
-    expect(bass[0]!.midi).toBe(33);
-    expect(bass[4]!.midi).toBe(38);
-  });
-  it('décompte : 4 coups en 4/4, 2 en 6/8', () => {
-    expect(countInEvents('rock').map((e) => e.step)).toEqual([0, 4, 8, 12]);
-    expect(countInEvents('ternaire').map((e) => e.step)).toEqual([0, 3]);
-  });
+describe('motifs de grattage et calage', () => {
   it('tous les motifs ont la bonne longueur', () => {
     for (const [k, p] of Object.entries(PATTERNS)) {
       const n = k === 'ternaire' ? 6 : 16;
-      for (const lane of [p.kick, p.snare, p.hat, p.strum]) expect(lane).toHaveLength(n);
+      expect(p.strum).toHaveLength(n);
     }
   });
   it('position dans la grille, décompte compris, avec ou sans boucle', () => {

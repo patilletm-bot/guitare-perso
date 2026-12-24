@@ -78,7 +78,7 @@ export function ImportPage() {
       <h2>{fixedSongId ? `Nouvelle version de « ${song?.title ?? ''} »` : 'Importer une tablature'}</h2>
       <section className="card">
         <h3>Fichier Guitar Pro ou MusicXML</h3>
-        <p className="muted small">Guitar Pro 3 à 8 (.gp3, .gp4, .gp5, .gpx, .gp) ou MusicXML. Tu l’écoutes avec un curseur qui suit les notes. Le fichier reste sur ton téléphone.</p>
+        <p className="muted small">Guitar Pro 3 à 8 (.gp3, .gp4, .gp5, .gpx, .gp) ou MusicXML. Un curseur suit les notes au tempo choisi, avec le métronome. Le fichier reste sur ton téléphone.</p>
         <label className="btn file-pick">
           {scoreBusy ? 'Lecture…' : 'Choisir un fichier Guitar Pro'}
           <input type="file" accept={SCORE_ACCEPT} className="sr-only" disabled={scoreBusy}

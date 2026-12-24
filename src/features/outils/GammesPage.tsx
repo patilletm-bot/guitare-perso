@@ -1,11 +1,9 @@
 import { useState } from 'react';
-import { ALL_ROOTS, frenchName, mod12, noteName, prefersFlats } from '../../music/notes';
-import { getScaleType, scaleAscending, scaleOnFretboard, scalePitchClasses, SCALE_TYPES } from '../../music/scales';
+import { ALL_ROOTS, frenchName, noteName, prefersFlats } from '../../music/notes';
+import { getScaleType, scaleOnFretboard, scalePitchClasses, SCALE_TYPES } from '../../music/scales';
 import { getTuning } from '../../music/tunings';
-import { playNotes } from '../../audio/pluck';
 import { BackLink } from '../../ui/BackLink';
 import { Fretboard } from '../../ui/Fretboard';
-import { Icon } from '../../ui/Icon';
 import { useSettings } from '../../app/useSettings';
 
 export function GammesPage() {
@@ -19,8 +17,6 @@ export function GammesPage() {
   const minor = scaleId === 'penta-mineure' || scaleId === 'mineure' || scaleId === 'blues';
   const flats = prefersFlats(root, minor);
   const notes = scaleOnFretboard(root, type, tuning.strings, maxFret);
-  // Fondamentale la plus grave jouable sur la corde grave.
-  const lowRoot = tuning.strings[0] + mod12(root - tuning.strings[0]);
 
   return (
     <>
@@ -65,7 +61,6 @@ export function GammesPage() {
       </p>
       <Fretboard notes={notes} maxFret={maxFret} labels={labels} leftHanded={settings.leftHanded} preferFlats={flats} />
       <p className="muted small">Corde aiguë en haut, comme en tablature. Les fondamentales sont dans un carré plein. Accordage : {tuning.label}.</p>
-      <button type="button" className="btn primary" onClick={() => playNotes(scaleAscending(lowRoot, type), 0.35)}><Icon name="play" /> Écouter la gamme</button>
     </>
   );
 }

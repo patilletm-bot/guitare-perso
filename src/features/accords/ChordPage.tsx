@@ -4,9 +4,6 @@ import { db } from '../../data/db';
 import { getChord, type ChordShape } from '../../content/chords';
 import { chordTones, parseChord, QUALITIES } from '../../music/chords';
 import { frenchName, noteName } from '../../music/notes';
-import { shapeMidis } from '../../music/shapes';
-import { STANDARD } from '../../music/tunings';
-import { playNotes } from '../../audio/pluck';
 import { BackLink } from '../../ui/BackLink';
 import { ChordDiagram } from '../../ui/ChordDiagram';
 import { Difficulty } from '../../ui/Difficulty';
@@ -34,7 +31,6 @@ export function ChordPage() {
   if (!shape) return <NotFound back="/outils/accords" />;
   const parsed = parseChord(shape.symbol)!;
   const tones = chordTones(parsed);
-  const midis = shapeMidis(shape.frets, STANDARD.strings);
   const simpler = shape.simplerId ? getChord(shape.simplerId) : undefined;
   const variants = (shape.variantIds ?? []).filter((id) => id !== shape?.simplerId).map(getChord).filter((c): c is ChordShape => !!c);
 
@@ -49,10 +45,6 @@ export function ChordPage() {
             <strong>Notes :</strong> {tones.map((t) => `${noteName(t)} (${frenchName(t)})`).join(', ')}
           </p>
           <p className="muted">Accord {QUALITIES[parsed.quality]?.label}. Difficulté <Difficulty value={shape.difficulty} max={3} /></p>
-          <div className="row">
-            <button type="button" className="btn primary" onClick={() => playNotes(midis, 0.035)}><Icon name="play" /> Écouter gratté</button>
-            <button type="button" className="btn" onClick={() => playNotes(midis, 0.45)}><Icon name="play" /> Corde par corde</button>
-          </div>
           <Link to={`/outils/accords/${encodeURIComponent(shape.id)}/verifier`} className="btn"><Icon name="mic" /> Vérifier cet accord</Link>
           {progress?.lastCheckedAt && <p className="muted small">Dernière vérification : {new Date(progress.lastCheckedAt).toLocaleDateString('fr-FR')}</p>}
         </div>

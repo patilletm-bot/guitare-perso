@@ -66,7 +66,7 @@ export function SongPage() {
       </header>
       <div className="row song-actions">
         <Link to={`/morceaux/${song.id}/pratique`} className="btn primary big" onClick={() => updateSettings(db, { lastSongId: song.id })}><Icon name="play" size={24} /> Pratiquer</Link>
-        <Link to={`/morceaux/${song.id}/groupe`} className="btn big">Avec le groupe</Link>
+        <Link to={`/morceaux/${song.id}/grille`} className="btn big">Sur la grille</Link>
         <button type="button" className={`btn round${song.favorite ? ' on' : ''}`} aria-pressed={song.favorite} aria-label={song.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick={() => updateSong(db, song.id, { favorite: !song.favorite })}>
           <Icon name={song.favorite ? 'starFull' : 'star'} size={24} />
         </button>

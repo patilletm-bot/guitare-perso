@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Band, type BandPosition } from '../../audio/band';
+import { ChordClock, type ClockPosition } from '../../audio/chordClock';
 import { clampBpm } from '../../audio/schedule';
 import { db } from '../../data/db';
 import type { Song, SongSection } from '../../data/types';
@@ -12,7 +12,7 @@ import { NotFound } from '../../ui/NotFound';
 import { StrumLane } from './StrumLane';
 import { STYLE_LABELS, beatsPerBar, buildGrid, chordAt, meterOf, stepsPerBar, suggestFeel, type Style } from './grid';
 
-export function GroupePage() {
+export function GrillePage() {
   const { songId = '' } = useParams();
   const song = useLiveQuery(() => db.songs.get(songId), [songId]);
   const version = useLiveQuery(async () => {
@@ -31,11 +31,10 @@ function Groupe({ song, sections }: { song: Song; sections: SongSection[] }) {
   const [bpm, setBpm] = useState(() => song.workTempo ?? 80);
   const [part, setPart] = useState<number>(-1);
   const [loop, setLoop] = useState(true);
-  const [drums, setDrums] = useState(0.8);
-  const [bass, setBass] = useState(0.8);
-  const [pos, setPos] = useState<BandPosition | null>(null);
-  const band = useRef<Band | null>(null);
-  band.current ??= new Band();
+  const [click, setClick] = useState(true);
+  const [pos, setPos] = useState<ClockPosition | null>(null);
+  const band = useRef<ChordClock | null>(null);
+  band.current ??= new ChordClock();
 
   const bars = useMemo(() => (part < 0 ? parts.flatMap((p) => p.bars) : parts[part]?.bars ?? []), [parts, part]);
   const meter = meterOf(style);
@@ -49,22 +48,22 @@ function Groupe({ song, sections }: { song: Song; sections: SongSection[] }) {
     return () => { off(); b.stop(); };
   }, []);
   useEffect(() => { band.current!.setBpm(bpm); }, [bpm]);
-  useEffect(() => { band.current!.setVolumes({ drums, bass }); }, [drums, bass]);
+  useEffect(() => { band.current!.setClick(click ? 1 : 0); }, [click]);
   // Changer de style, de partie ou de boucle pendant le jeu relance proprement.
   useEffect(() => { if (band.current!.running) band.current!.stop(); }, [style, part, loop]);
 
   function toggle() {
     const b = band.current!;
     if (b.running) b.stop();
-    else b.start({ bars, style, bpm, loop, volumes: { drums, bass } });
+    else b.start({ barCount: bars.length, style, bpm, loop, click: click ? 1 : 0 });
   }
 
   if (!parts.length)
     return (
       <article>
         <BackLink to={`/morceaux/${song.id}`} label={song.title} />
-        <h2>Jouer avec le groupe</h2>
-        <p className="muted">La version active de ce morceau ne contient pas de ligne d’accords : le groupe n’a pas de grille à suivre. Ajoute une version avec les accords.</p>
+        <h2>Jouer sur la grille</h2>
+        <p className="muted">La version active de ce morceau ne contient pas de ligne d’accords : il n’y a pas de grille à suivre. Ajoute une version avec les accords.</p>
       </article>
     );
 
@@ -100,8 +99,8 @@ function Groupe({ song, sections }: { song: Song; sections: SongSection[] }) {
   return (
     <article className="groupe">
       <BackLink to={`/morceaux/${song.id}`} label={song.title} />
-      <h2>Jouer avec le groupe</h2>
-      <p className="muted">{song.title} · {song.artist}. Batterie et basse suivent la grille de la fiche à ton tempo.</p>
+      <h2>Jouer sur la grille</h2>
+      <p className="muted">{song.title} · {song.artist}. Les accords et le rythme défilent à ton tempo, avec le métronome si tu veux.</p>
 
       <section className="card now-playing" aria-live="polite">
         {pos && pos.bar < 0 ? (
@@ -121,7 +120,7 @@ function Groupe({ song, sections }: { song: Song; sections: SongSection[] }) {
 
       <div className="row groupe-actions">
         <button type="button" className="btn primary big" onClick={toggle}>
-          <Icon name={playing ? 'pause' : 'play'} size={24} /> {playing ? 'Arrêter' : 'Jouer avec le groupe'}
+          <Icon name={playing ? 'pause' : 'play'} size={24} /> {playing ? 'Arrêter' : 'Démarrer'}
         </button>
       </div>
 
@@ -137,7 +136,7 @@ function Groupe({ song, sections }: { song: Song; sections: SongSection[] }) {
         </div>
         <div className="form-grid">
           <div className="field">
-            <label htmlFor="g-style">Style</label>
+            <label htmlFor="g-style">Rythme</label>
             <select id="g-style" value={style} onChange={(e) => setStyle(e.target.value as Style)}>
               {Object.entries(STYLE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
@@ -154,16 +153,10 @@ function Groupe({ song, sections }: { song: Song; sections: SongSection[] }) {
           <input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} />
           <span>Jouer en boucle</span>
         </label>
-        <div className="form-grid">
-          <div className="field">
-            <label htmlFor="g-drums">Batterie</label>
-            <input id="g-drums" type="range" min={0} max={1} step={0.05} value={drums} onChange={(e) => setDrums(Number(e.target.value))} />
-          </div>
-          <div className="field">
-            <label htmlFor="g-bass">Basse</label>
-            <input id="g-bass" type="range" min={0} max={1} step={0.05} value={bass} onChange={(e) => setBass(Number(e.target.value))} />
-          </div>
-        </div>
+        <label className="check switch">
+          <input type="checkbox" checked={click} onChange={(e) => setClick(e.target.checked)} />
+          <span>Métronome</span>
+        </label>
       </section>
 
       <section className="card" aria-labelledby="g-grid">

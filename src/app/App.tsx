@@ -19,13 +19,12 @@ import { ImportPage } from '../features/morceaux/ImportPage';
 import { SongPage } from '../features/morceaux/SongPage';
 import { VersionPage } from '../features/morceaux/VersionPage';
 import { PracticePage } from '../features/morceaux/PracticePage';
-import { GroupePage } from '../features/groupe/GroupePage';
+import { GrillePage } from '../features/groupe/GrillePage';
 import { PretsPage } from '../features/morceaux/PretsPage';
 const ScorePage = lazy(() => import('../features/partitions/ScorePage').then((m) => ({ default: m.ScorePage })));
 import { PlaylistPage } from '../features/morceaux/PlaylistPage';
 import { AccordeurPage } from '../features/outils/AccordeurPage';
 import { MetronomePage } from '../features/outils/MetronomePage';
-import { NotesReferencePage } from '../features/outils/NotesReferencePage';
 import { MinuteurPage } from '../features/outils/MinuteurPage';
 import { SeancePage } from '../features/seance/SeancePage';
 import { SuiviPage } from '../features/suivi/SuiviPage';
@@ -54,7 +53,7 @@ const router = createHashRouter([
       { path: 'morceaux/listes/:playlistId', element: <PlaylistPage /> },
       { path: 'morceaux/:songId', element: <SongPage /> },
       { path: 'morceaux/:songId/pratique', element: <PracticePage /> },
-      { path: 'morceaux/:songId/groupe', element: <GroupePage /> },
+      { path: 'morceaux/:songId/grille', element: <GrillePage /> },
       { path: 'morceaux/:songId/partitions/:scoreId', element: <Suspense fallback={<p className="muted">Chargement…</p>}><ScorePage /></Suspense> },
       { path: 'morceaux/:songId/versions/:versionId', element: <VersionPage /> },
       { path: 'outils', element: <OutilsPage /> },
@@ -69,7 +68,6 @@ const router = createHashRouter([
       { path: 'outils/transposeur', element: <TransposeurPage /> },
       { path: 'outils/accordeur', element: <AccordeurPage /> },
       { path: 'outils/metronome', element: <MetronomePage /> },
-      { path: 'outils/notes', element: <NotesReferencePage /> },
       { path: 'outils/minuteur', element: <MinuteurPage /> },
       { path: 'seance/:minutes', element: <SeancePage /> },
       { path: 'suivi', element: <SuiviPage /> },

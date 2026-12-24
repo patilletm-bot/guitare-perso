@@ -79,14 +79,31 @@ export class Metronome {
   }
 
   private click(ctx: AudioContext, tick: Tick): void {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.frequency.value = FREQ[tick.kind];
-    gain.gain.setValueAtTime(0.0001, tick.time);
-    gain.gain.exponentialRampToValueAtTime(GAIN[tick.kind], tick.time + 0.002);
-    gain.gain.exponentialRampToValueAtTime(0.0001, tick.time + 0.05);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(tick.time);
-    osc.stop(tick.time + 0.06);
+    playClick(ctx, tick.time, tick.kind);
   }
+}
+
+/** Clic de métronome, programmé à l'instant `time` de l'horloge audio. */
+export function playClick(ctx: AudioContext, time: number, kind: Tick['kind'], volume = 1, out: AudioNode = ctx.destination): void {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.frequency.value = FREQ[kind];
+  gain.gain.setValueAtTime(0.0001, time);
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, GAIN[kind] * volume), time + 0.002);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
+  osc.connect(gain).connect(out);
+  osc.start(time);
+  osc.stop(time + 0.06);
+}
+
+/** Un clic de métronome tout de suite (décompte). */
+export function playBeep(kind: Tick['kind'] = 'beat'): void {
+  const ctx = getAudioContext();
+  playClick(ctx, ctx.currentTime + 0.01, kind);
+}
+
+/** Signal de fin : trois clics rapprochés. */
+export function playChime(): void {
+  const ctx = getAudioContext();
+  [0, 0.15, 0.3].forEach((d, i) => playClick(ctx, ctx.currentTime + 0.01 + d, i === 2 ? 'bar' : 'beat'));
 }

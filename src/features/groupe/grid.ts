@@ -11,11 +11,11 @@ export type Meter = '4/4' | '6/8';
 export type Style = 'rock' | 'punk' | 'ballade' | 'metal' | 'ternaire';
 
 export const STYLE_LABELS: Record<Style, string> = {
-  rock: 'Rock',
-  punk: 'Punk (rapide)',
-  ballade: 'Ballade',
-  metal: 'Metal (double pédale)',
-  ternaire: 'Ternaire 6/8',
+  rock: 'Rock (↓ ↓↑ ↑↓↑)',
+  punk: 'Punk (croches, tout vers le bas)',
+  ballade: 'Ballade (↓ ↓↑ ↑↓↑, tempo lent)',
+  metal: 'Metal (croches étouffées, vers le bas)',
+  ternaire: 'Ternaire 6/8 (↓ ↑↓ ↑)',
 };
 
 function chordTokens(text: string): string[] {

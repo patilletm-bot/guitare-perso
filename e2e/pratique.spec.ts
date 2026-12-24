@@ -60,14 +60,13 @@ test('exercice : métronome et bilan de tempo propre', async ({ page }) => {
   await expect(page.getByText(/meilleur tempo propre 75 BPM/)).toBeVisible();
 });
 
-test('accords : schéma, simplification, écoute, favori et mode gaucher', async ({ page }) => {
+test('accords : schéma, simplification, favori et mode gaucher', async ({ page }) => {
   await page.goto('/#/morceaux');
   await page.getByRole('link', { name: /Accords/ }).click();
   await page.getByLabel('Rechercher').fill('Bm');
   await page.getByRole('link', { name: /Si mineur \(barré\)/ }).first().click();
   await expect(page.getByRole('img', { name: /Si mineur \(barré\)/ })).toBeVisible();
   await expect(page.getByText('Version simplifiée')).toBeVisible();
-  await page.getByRole('button', { name: 'Écouter gratté' }).click();
   await page.getByRole('button', { name: 'Ajouter aux favoris' }).click();
   await expect(page.getByRole('button', { name: 'Favori' })).toBeVisible();
   await page.getByRole('link', { name: /Bm7/ }).click();
@@ -90,7 +89,6 @@ test('gammes et transposeur', async ({ page }) => {
   await page.getByLabel('Tonalité').selectOption({ label: 'E (Mi)' });
   await expect(page.getByText(/Pentatonique mineure de E : E \(1\) · G \(♭3\) · A \(4\) · B \(5\) · D \(♭7\)/)).toBeVisible();
   await page.getByRole('radio', { name: 'Degrés' }).click();
-  await page.getByRole('button', { name: 'Écouter la gamme' }).click();
 
   await page.goto('/#/outils/transposeur');
   await page.getByRole('button', { name: 'Un demi-ton plus haut' }).click();

@@ -7,7 +7,6 @@ import { midiName } from '../../music/notes';
 import { useMicPitch } from '../../audio/mic';
 import { MIN_CONFIDENCE, readTuner, signalIssues, tuningAdvice } from '../../music/tuner';
 import { useWakeLock } from '../../platform/wakeLock';
-import { ReferenceNotes } from './ReferenceNotes';
 import { TuningSelect } from './TuningSelect';
 
 const VERDICT_LABEL = { juste: 'Juste', 'trop-bas': 'Trop bas', 'trop-haut': 'Trop haut' } as const;
@@ -109,12 +108,7 @@ export function AccordeurPage() {
         </button>
       </section>
 
-      <section className="card" aria-labelledby="ref">
-        <h3 id="ref">Notes de référence</h3>
-        <p className="muted small">Sans micro : accorde à l’oreille avec ces notes synthétisées.</p>
-        <ReferenceNotes tuning={tuning} />
-        <p className="muted small"><Link to="/parcours/lecon/j1-accordage">Leçon : accorder la guitare</Link></p>
-      </section>
+      <p className="muted small"><Link to="/parcours/lecon/j1-accordage">Leçon : accorder la guitare</Link></p>
     </>
   );
 }

@@ -38,7 +38,7 @@ function Score({ songTitle, songId, file }: { songTitle: string; songId: string;
   const [soundReady, setSoundReady] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
-  const [metronome, setMetronome] = useState(false);
+  const [metronome, setMetronome] = useState(true);
   const [countIn, setCountIn] = useState(true);
   const [loop, setLoop] = useState(false);
   const [notation, setNotation] = useState(false);
@@ -66,15 +66,21 @@ function Score({ songTitle, songId, file }: { songTitle: string; songId: string;
         instance.scoreLoaded.on((score) => {
           setTracks(score.tracks.map((t, i) => t.name || `Piste ${i + 1}`));
           setTitle([score.title, score.artist].filter(Boolean).join(' · '));
+          // Aucun son d'instrument : volume nul et pistes muettes ; seuls le curseur et le métronome restent.
+          for (const t of score.tracks) { t.playbackInfo.volume = 0; t.playbackInfo.isMute = true; }
+          muteAll();
         });
+        const muteAll = () => { if (instance?.score) instance.changeTrackMute(instance.score.tracks, true); };
+        instance.midiLoaded.on(muteAll);
         instance.renderFinished.on(() => setStatus('pret'));
-        instance.playerReady.on(() => setSoundReady(true));
+        instance.playerReady.on(() => { muteAll(); setSoundReady(true); });
         instance.playerStateChanged.on((e) => setPlaying(e.state === 1));
         instance.error.on((e) => {
           setStatus('erreur');
           setError(e instanceof Error ? e.message : String(e));
         });
         instance.countInVolume = 1;
+        instance.metronomeVolume = 1;
         instance.load(bytes, [file.trackIndex]);
       })
       .catch((e: unknown) => {
@@ -114,12 +120,12 @@ function Score({ songTitle, songId, file }: { songTitle: string; songId: string;
     <article className="score-page">
       <BackLink to={`/morceaux/${songId}`} label={songTitle} />
       <h2>{file.name}</h2>
-      <p className="muted">{FORMAT_LABELS[file.format]}{title ? ` · ${title}` : ''}. Le son est synthétisé dans l’appli, le curseur suit les notes.</p>
+      <p className="muted">{FORMAT_LABELS[file.format]}{title ? ` · ${title}` : ''}. Le curseur suit les notes au tempo choisi, sans son d’instrument, avec le métronome si tu veux.</p>
 
       <section className="card score-controls">
         <div className="row">
           <button type="button" className="btn primary big" disabled={!soundReady} onClick={() => api.current?.playPause()}>
-            <Icon name={playing ? 'pause' : 'play'} size={24} /> {playing ? 'Pause' : soundReady ? 'Écouter' : 'Chargement du son…'}
+            <Icon name={playing ? 'pause' : 'play'} size={24} /> {playing ? 'Pause' : soundReady ? 'Faire défiler' : 'Chargement…'}
           </button>
           <button type="button" className="btn" disabled={!soundReady} onClick={() => api.current?.stop()}>Revenir au début</button>
         </div>

@@ -8,7 +8,7 @@ import { Ring } from '../../ui/Ring';
 import { MetronomeControl } from '../../ui/MetronomeControl';
 import { TabView } from '../../ui/TabView';
 import { useWakeLock } from '../../platform/wakeLock';
-import { playNotes } from '../../audio/pluck';
+import { playChime } from '../../audio/metronome';
 import type { PracticeSession } from '../../data/types';
 import { SongLines } from '../morceaux/SongLines';
 import { buildSessionRecord, saveSession, type PlanStep, type SessionPlan } from './plan';
@@ -100,7 +100,7 @@ export function SessionPlayer({ plan: initialPlan, back, startLabel }: Props) {
   useEffect(() => {
     if (overdue && !chimed.current.has(index)) {
       chimed.current.add(index);
-      playNotes([76, 83, 88], 0.15, 0.5);
+      playChime();
     }
   }, [overdue, index]);
 
