@@ -9,7 +9,7 @@ import { packSongToSong } from '../../content/rockPack';
 const s = (id: string, chords: string[], extra: Partial<Song> = {}): Song => ({
   id, title: id, artist: '', key: null, capo: 0, tuning: 'standard', originalTempo: null, workTempo: null, difficulty: 2,
   status: 'a-apprendre', progress: 0, notes: '', nextStep: '', favorite: false, tags: [], chords, origin: 'saisi',
-  practice: { transpose: 0, simplify: false, scrollSpeed: 20 }, createdAt: '', updatedAt: '', ...extra,
+  practice: { transpose: 0, simplify: false, scrollSpeed: 20 }, lastPracticedAt: null, createdAt: '', updatedAt: '', ...extra,
 });
 
 describe('prêt à jouer', () => {

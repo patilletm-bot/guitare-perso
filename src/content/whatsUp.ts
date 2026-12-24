@@ -44,6 +44,7 @@ export function whatsUpSong(now: string): Song {
     chords: ['A', 'Bm', 'D'],
     origin: 'precharge',
     practice: { transpose: 0, simplify: true, scrollSpeed: 12 },
+    lastPracticedAt: null,
     createdAt: now,
     updatedAt: now,
   };

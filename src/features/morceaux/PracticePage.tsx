@@ -6,6 +6,7 @@ import type { Song, SongPracticePrefs } from '../../data/types';
 import { suggestCapo, transposeChord } from '../../music/chords';
 import { playBeep } from '../../audio/metronome';
 import { clampBpm } from '../../audio/schedule';
+import { useMarkPlayed } from './useMarkPlayed';
 import { useWakeLock } from '../../platform/wakeLock';
 import { BackLink } from '../../ui/BackLink';
 import { MetronomeControl } from '../../ui/MetronomeControl';
@@ -33,6 +34,7 @@ export function PracticePage() {
   }, [songId]);
 
   useWakeLock(true);
+  useMarkPlayed(songId);
   useEffect(() => {
     void updateSettings(db, { lastSongId: songId });
   }, [songId]);

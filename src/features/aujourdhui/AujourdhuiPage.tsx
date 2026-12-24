@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../../data/db';
 import type { PracticeSession, Song } from '../../data/types';
@@ -7,6 +8,9 @@ import { startOfWeek, summarizeWeek } from '../suivi/stats';
 import { DAILY_DURATIONS } from '../seance/plan';
 import { ROUTINES } from '../../content/routines';
 import { getExercise } from '../../content/exercises';
+import { BackupActions } from '../reglages/BackupActions';
+import { SNOOZE_KEY, backupDue, snoozeBackup } from '../reglages/backup';
+import { sinceText, songsToReview } from '../morceaux/review';
 import { Cover } from '../../ui/Cover';
 import { GuitarArt } from '../../ui/GuitarArt';
 import { Icon } from '../../ui/Icon';
@@ -42,6 +46,30 @@ function pickShelf(songs: readonly Song[], excludeId: string | null, now = new D
   return [...current, ...easy.slice(shift), ...easy.slice(0, shift)].slice(0, SHELF_SIZE);
 }
 
+/** Rappel de sauvegarde : reste affiché après l'export pour montrer que c'est fait. */
+function BackupReminder({ songs }: { songs: readonly Song[] }) {
+  const [done, setDone] = useState(false);
+  const state = useLiveQuery(async () => ({
+    lastExportAt: (await db.settings.get('settings'))?.lastExportAt ?? null,
+    snoozedUntil: (await db.meta.get(SNOOZE_KEY))?.value ?? null,
+    sessions: await db.sessions.toArray(),
+  }), []);
+  if (!state || (!done && !backupDue({ ...state, songs }, new Date()))) return null;
+  return (
+    <section className="card" aria-labelledby="rappel-sauvegarde">
+      <h2 id="rappel-sauvegarde">Pense à sauvegarder</h2>
+      {!done && (
+        <p>
+          {state.lastExportAt ? `Dernière sauvegarde le ${new Date(state.lastExportAt).toLocaleDateString('fr-FR', { dateStyle: 'long' })}.` : 'Tu n’as encore jamais sauvegardé.'}
+          {' '}Tes données ne sont que sur ce téléphone : mets une copie ailleurs.
+        </p>
+      )}
+      <BackupActions label="Sauvegarder" onDone={() => setDone(true)} />
+      {!done && <p><button type="button" className="btn small" onClick={() => snoozeBackup(db)}>Me le rappeler dans une semaine</button></p>}
+    </section>
+  );
+}
+
 export function AujourdhuiPage() {
   const settings = useSettings();
   const weekStart = startOfWeek(new Date()).toISOString();
@@ -53,6 +81,7 @@ export function AujourdhuiPage() {
   const lastExercise = settings.lastExerciseId ? getExercise(settings.lastExerciseId) : undefined;
   const lastSong = songs.find((s) => s.id === settings.lastSongId);
   const shelf = pickShelf(songs, settings.lastSongId ?? null);
+  const toReview = songsToReview(songs, new Date());
   const goal = settings.weeklyGoalMinutes;
 
   return (
@@ -80,6 +109,27 @@ export function AujourdhuiPage() {
           </span>
           <span className="play-dot"><Icon name="play" size={22} /></span>
         </Link>
+      )}
+
+      <BackupReminder songs={songs} />
+
+      {toReview.length > 0 && (
+        <section aria-labelledby="a-revoir">
+          <h2 id="a-revoir">À revoir pour ne pas l’oublier</h2>
+          <ul className="list">
+            {toReview.map(({ song, days }) => (
+              <li key={song.id}>
+                <Link to={`/morceaux/${song.id}/pratique`} className="list-item">
+                  <Cover title={song.title} artist={song.artist} />
+                  <span className="grow">
+                    <strong className="block truncate">{song.title}</strong>
+                    <span className="muted small block">Pas joué {sinceText(days)}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <section className="card" aria-labelledby="semaine">

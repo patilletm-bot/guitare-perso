@@ -129,6 +129,7 @@ export async function createSongFromImport(db: GuitareDb, draft: ImportDraft, no
     chords: parsed.chords,
     origin: 'importe',
     practice: { ...DEFAULT_PRACTICE },
+    lastPracticedAt: null,
     createdAt: at,
     updatedAt: at,
   };
@@ -197,10 +198,12 @@ export async function updateSong(db: GuitareDb, songId: string, patch: Partial<O
 }
 
 export async function deleteSong(db: GuitareDb, songId: string): Promise<void> {
-  await db.transaction('rw', [db.songs, db.songVersions, db.playlists, db.settings, db.scoreFiles], async () => {
+  await db.transaction('rw', [db.songs, db.songVersions, db.playlists, db.settings, db.scoreFiles, db.audioTracks, db.audioData], async () => {
     await db.songs.delete(songId);
     await db.songVersions.where('songId').equals(songId).delete();
     await db.scoreFiles.where('songId').equals(songId).delete();
+    await db.audioData.bulkDelete(await db.audioTracks.where('songId').equals(songId).primaryKeys());
+    await db.audioTracks.where('songId').equals(songId).delete();
     await db.playlists.toCollection().modify((p: Playlist) => {
       p.songIds = p.songIds.filter((id) => id !== songId);
     });

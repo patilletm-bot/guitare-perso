@@ -447,6 +447,20 @@ code.block { display: block; white-space: pre-wrap; word-break: break-word; marg
 .practice-bar .btn { min-height: 52px; }
 .practice-bar .btn.danger { background: var(--text); color: var(--bg); }
 .practice-status { font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.practice-bar-space { height: 5rem; }
+
+/* ---- Lecture d'un fichier audio ---- */
+.file-name { overflow-wrap: anywhere; }
+.audio-seek { position: relative; }
+.audio-seek input { position: relative; display: block; }
+/* 14 px : demi-largeur du curseur, dont le centre ne va pas jusqu'aux bords. */
+.audio-loop { position: absolute; inset: 4px 14px; }
+.audio-loop span { position: absolute; top: 0; bottom: 0; min-width: 4px; border-radius: 6px; background: var(--accent); opacity: 0.35; }
+.audio-times { display: flex; justify-content: space-between; color: var(--muted); font-variant-numeric: tabular-nums; }
+.audio-nudge { display: grid; grid-template-columns: auto 1fr 1fr; gap: 0.5rem 0.7rem; align-items: center; }
+.audio-page .label { display: block; font-weight: 650; font-size: 0.92rem; margin-bottom: 0.4rem; }
+.audio-sheet { overflow-x: auto; }
+.backup-import { margin-top: 0.6rem; }
 .countdown { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; font-size: 12rem; font-weight: 850; font-stretch: 120%; color: var(--accent); background: rgba(15, 14, 17, 0.82); pointer-events: none; }
 
 /* ---- Accordeur ---- */

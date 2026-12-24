@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createDb, SCHEMA_HISTORY, SCHEMA_VERSION } from './db';
 import { getSettings, updateSettings, DEFAULT_SETTINGS } from './settings';
-import { TABLE_NAMES } from './types';
+import { DEVICE_ONLY_TABLES, TABLE_NAMES } from './types';
 
 describe('base locale', () => {
   it('la dernière version de l’historique est la version courante et couvre toutes les tables', () => {
     const versions = Object.keys(SCHEMA_HISTORY).map(Number);
     expect(Math.max(...versions)).toBe(SCHEMA_VERSION);
-    expect(Object.keys(SCHEMA_HISTORY[SCHEMA_VERSION]!).sort()).toEqual([...TABLE_NAMES].sort());
+    expect(Object.keys(SCHEMA_HISTORY[SCHEMA_VERSION]!).sort()).toEqual([...TABLE_NAMES, ...DEVICE_ONLY_TABLES].sort());
   });
 
   it('enregistre la date de création à la première ouverture', async () => {

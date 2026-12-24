@@ -2,19 +2,12 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { db } from '../../data/db';
 import { updateSettings } from '../../data/settings';
 import { useSettings } from '../../app/useSettings';
-import {
-  buildExport,
-  exportFileName,
-  ImportError,
-  parseExport,
-  restoreExport,
-  serializeExport,
-} from '../../data/exportImport';
+import { ImportError, parseExport, restoreExport } from '../../data/exportImport';
 import type { ExportFile } from '../../data/schemas';
 import type { TextScale, TuningId } from '../../data/types';
 import { TUNINGS } from '../../music/tunings';
 import { NumberInput } from '../../ui/NumberInput';
-import { downloadText } from '../../platform/files';
+import { BackupActions } from './BackupActions';
 import { getPersistState, requestPersist, type PersistState } from '../../platform/storage';
 
 const TEXT_SCALES: { value: TextScale; label: string }[] = [
@@ -68,26 +61,19 @@ export function ReglagesPage() {
   const settings = useSettings();
   const [persist, setPersist] = useState<PersistState | null>(null);
   const [importState, setImportState] = useState<ImportState>({ stage: 'idle' });
-  const [exportMessage, setExportMessage] = useState<string | null>(null);
+  // Change à chaque import choisi, pour effacer le message du dernier export.
+  const [backupKey, setBackupKey] = useState(0);
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     getPersistState().then(setPersist);
   }, []);
 
-  async function handleExport() {
-    const now = new Date();
-    await updateSettings(db, { lastExportAt: now.toISOString() });
-    const file = await buildExport(db, now);
-    downloadText(exportFileName(now), serializeExport(file));
-    setExportMessage(`Fichier ${exportFileName(now)} enregistré dans tes téléchargements.`);
-  }
-
   async function handleFileChosen(event: React.ChangeEvent<HTMLInputElement>) {
     const chosen = event.target.files?.[0];
     event.target.value = '';
     if (!chosen) return;
-    setExportMessage(null);
+    setBackupKey((k) => k + 1);
     try {
       const file = parseExport(await chosen.text());
       setImportState({ stage: 'ready', file, fileName: chosen.name });
@@ -146,14 +132,13 @@ export function ReglagesPage() {
 
       <section className="card" aria-labelledby="sauvegarde">
         <h2 id="sauvegarde">Sauvegarde</h2>
-        <p>Tes données ne sont que sur ce téléphone. Exporte-les de temps en temps pour ne rien perdre.</p>
+        <p>Tes données ne sont que sur ce téléphone. Exporte-les de temps en temps, et garde une copie ailleurs (Drive, mail, ordinateur). Tes fichiers audio n’y sont pas : garde les originaux.</p>
         <p className="muted">Dernier export : {formatDate(settings.lastExportAt)}</p>
-        <div className="row">
-          <button type="button" className="btn primary" onClick={handleExport}>Exporter mes données</button>
+        <BackupActions key={backupKey} label="Exporter mes données" />
+        <div className="row backup-import">
           <button type="button" className="btn" onClick={() => fileInput.current?.click()}>Importer une sauvegarde</button>
-          <input ref={fileInput} type="file" accept="application/json,.json" hidden data-testid="import-file" onChange={handleFileChosen} />
+          <input ref={fileInput} type="file" accept="application/json,.json,text/plain,.txt" hidden data-testid="import-file" onChange={handleFileChosen} />
         </div>
-        {exportMessage && <p role="status" className="ok">{exportMessage}</p>}
 
         {importState.stage === 'ready' && (
           <div className="confirm" role="alertdialog" aria-labelledby="confirm-title">
@@ -166,7 +151,7 @@ export function ReglagesPage() {
                 <li key={table}>{importState.file.tables[table as keyof ExportFile['tables']].length} {label}</li>
               ))}
             </ul>
-            <p className="warn">Tout ce qui est actuellement sur ce téléphone sera remplacé par le contenu du fichier.</p>
+            <p className="warn">Tout ce qui est actuellement sur ce téléphone sera remplacé par le contenu du fichier. Tes fichiers audio restent, sauf ceux des morceaux absents du fichier.</p>
             <div className="row">
               <button type="button" className="btn danger" onClick={() => confirmImport(importState.file)}>Remplacer mes données</button>
               <button type="button" className="btn" onClick={() => setImportState({ stage: 'idle' })}>Annuler</button>

@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { DEFAULT_PRACTICE, SCHEMA_VERSION, type GuitareDb } from './db';
+import { DEFAULT_PRACTICE, lastPracticeBySong, SCHEMA_VERSION, type GuitareDb } from './db';
 import { EXPORT_FORMAT, exportFileSchema, type ExportFile } from './schemas';
-import { TABLE_NAMES, type TableName } from './types';
+import { DEVICE_ONLY_TABLES, TABLE_NAMES, type TableName } from './types';
 
 export const APP_LABEL = 'Guitare perso 0.1.0';
 
@@ -15,7 +15,7 @@ export async function buildExport(db: GuitareDb, now = new Date()): Promise<Expo
   });
   return {
     format: EXPORT_FORMAT,
-    schemaVersion: SCHEMA_VERSION as 4,
+    schemaVersion: SCHEMA_VERSION as 5,
     exportedAt: now.toISOString(),
     app: APP_LABEL,
     tables: tables as ExportFile['tables'],
@@ -73,6 +73,16 @@ const EXPORT_MIGRATIONS: Record<number, (file: Record<string, unknown>) => Recor
     const tables = (file.tables ?? {}) as Record<string, unknown>;
     return { ...file, schemaVersion: 4, tables: { ...tables, scoreFiles: Array.isArray(tables.scoreFiles) ? tables.scoreFiles : [] } };
   },
+  4: (file) => {
+    const tables = (file.tables ?? {}) as Record<string, unknown>;
+    const songs = Array.isArray(tables.songs) ? tables.songs : [];
+    const last = lastPracticeBySong(Array.isArray(tables.sessions) ? tables.sessions : []);
+    return {
+      ...file,
+      schemaVersion: 5,
+      tables: { ...tables, songs: songs.map((s: Record<string, unknown>) => ({ lastPracticedAt: last.get(s.id as string) ?? null, ...s })) },
+    };
+  },
 };
 
 export function migrateExport(raw: unknown): unknown {
@@ -121,10 +131,13 @@ export interface ImportSummary {
   counts: Record<TableName, number>;
 }
 
-/** Remplace toute la base par le contenu du fichier, en une seule transaction (tout ou rien). */
+/**
+ * Remplace toute la base par le contenu du fichier, en une seule transaction (tout ou rien).
+ * Les fichiers audio, absents de l'export, sont gardés tant que leur morceau existe encore.
+ */
 export async function restoreExport(db: GuitareDb, file: ExportFile): Promise<ImportSummary> {
   const counts = {} as Record<TableName, number>;
-  await db.transaction('rw', TABLE_NAMES.map((n) => db.table(n)), async () => {
+  await db.transaction('rw', [...TABLE_NAMES, ...DEVICE_ONLY_TABLES].map((n) => db.table(n)), async () => {
     for (const name of TABLE_NAMES) {
       const table = db.table(name);
       await table.clear();
@@ -132,6 +145,10 @@ export async function restoreExport(db: GuitareDb, file: ExportFile): Promise<Im
       if (rows.length) await table.bulkAdd(rows);
       counts[name] = rows.length;
     }
+    const songIds = new Set(file.tables.songs.map((s) => s.id));
+    const orphans = (await db.audioTracks.toArray()).filter((t) => !songIds.has(t.songId)).map((t) => t.id);
+    await db.audioTracks.bulkDelete(orphans);
+    await db.audioData.bulkDelete(orphans);
   });
   return { counts };
 }
