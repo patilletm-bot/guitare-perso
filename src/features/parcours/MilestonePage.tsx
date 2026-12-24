@@ -5,6 +5,7 @@ import { BackLink } from '../../ui/BackLink';
 import { useLessonProgressMap } from './ParcoursPage';
 import { setMilestoneValidated, testKey } from './lessonProgress';
 import { useState } from 'react';
+import { Icon } from '../../ui/Icon';
 import { NotFound } from '../../ui/NotFound';
 
 export function MilestonePage() {
@@ -19,17 +20,21 @@ export function MilestonePage() {
   return (
     <>
       <BackLink to="/parcours" label="Parcours" />
-      <h2>Jalon {milestone.number} · {milestone.title}</h2>
-      <p>{milestone.summary}</p>
+      <header className="page-head">
+        <p className="eyebrow">{milestone.lessons.length} leçon{milestone.lessons.length > 1 ? 's' : ''} et un test</p>
+        <h2>Jalon {milestone.number} · {milestone.title}</h2>
+        <p className="muted">{milestone.summary}</p>
+      </header>
       <ul className="list">
-        {milestone.lessons.map((l) => (
+        {milestone.lessons.map((l, i) => (
           <li key={l.id}>
             <Link to={`/parcours/lecon/${l.id}`} className="list-item">
+              <span className="num" aria-hidden="true">{i + 1}</span>
               <span className="grow">
                 <strong>{l.title}</strong>
                 <span className="muted block">{l.objective}</span>
               </span>
-              {progress.get(l.id)?.viewedAt && <span className="state state-valide">✓ Vue</span>}
+              {progress.get(l.id)?.viewedAt && <span className="state state-valide"><Icon name="check" size={16} /> Vue</span>}
             </Link>
           </li>
         ))}
@@ -39,7 +44,7 @@ export function MilestonePage() {
         <h3 id="test-jalon">Test du jalon</h3>
         {validatedAt ? (
           <>
-            <p className="ok">✓ Validé le {new Date(validatedAt).toLocaleDateString('fr-FR', { dateStyle: 'long' })}.</p>
+            <p className="ok"><Icon name="check" /> Validé le {new Date(validatedAt).toLocaleDateString('fr-FR', { dateStyle: 'long' })}.</p>
             <button type="button" className="btn" onClick={() => setMilestoneValidated(db, milestone.id, false)}>
               Retirer la validation
             </button>

@@ -5,6 +5,7 @@ import { getTuning } from '../../music/tunings';
 import { midiName } from '../../music/notes';
 import { playNotes } from '../../audio/pluck';
 import { BackLink } from '../../ui/BackLink';
+import { Icon } from '../../ui/Icon';
 import { useSettings } from '../../app/useSettings';
 import { useWakeLock } from '../../platform/wakeLock';
 import { diagnose, type CheckedShape } from './diagnose';
@@ -68,7 +69,7 @@ export function NoteCheckPage() {
       </div>
       <section className="card check-panel">
         <p className="big-prompt">Note attendue : <strong>{midiName(midi, flats)}</strong></p>
-        <button type="button" className="btn small" onClick={() => playNotes([midi], 0, 0.8)}>▶ Écouter la note attendue</button>
+        <button type="button" className="btn small" onClick={() => playNotes([midi], 0, 0.8)}><Icon name="play" size={18} /> Écouter la note attendue</button>
         {check.mic.error && <p role="alert" className="error">{check.mic.error}</p>}
         {listening && (
           <p role="status" aria-live="polite">

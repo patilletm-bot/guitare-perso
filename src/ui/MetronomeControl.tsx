@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Metronome } from '../audio/metronome';
 import { clampBpm } from '../audio/schedule';
+import { Icon } from './Icon';
 import { useWakeLock } from '../platform/wakeLock';
 
 interface Props {
@@ -65,7 +66,7 @@ export function MetronomeControl({ initialBpm, subdivision = 1, beatsPerBar = 4,
       </div>
       <div className="metronome-row">
         <button type="button" className={`btn ${running ? 'danger' : 'primary'} grow`} onClick={toggle} aria-pressed={running}>
-          {running ? 'Arrêter le métronome' : 'Lancer le métronome'}
+          <Icon name={running ? 'pause' : 'play'} /> {running ? 'Arrêter le métronome' : 'Lancer le métronome'}
         </button>
         <div className="beats" aria-hidden="true">
           {Array.from({ length: beatsPerBar }, (_, i) => (

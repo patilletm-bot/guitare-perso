@@ -3,9 +3,12 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { db } from '../../data/db';
 import type { Song } from '../../data/types';
-import { TUNINGS } from '../../music/tunings';
+import { TUNINGS, getTuning } from '../../music/tunings';
 import { downloadText } from '../../platform/files';
 import { BackLink } from '../../ui/BackLink';
+import { Cover } from '../../ui/Cover';
+import { Difficulty } from '../../ui/Difficulty';
+import { Icon } from '../../ui/Icon';
 import { NotFound } from '../../ui/NotFound';
 import { STATUS_LABELS } from './library';
 import { deleteSong, deleteVersion, reliabilityText, setActiveVersion, songToText, toggleInPlaylist, updateSong, versionSignals } from './songs';
@@ -51,11 +54,28 @@ export function SongPage() {
   return (
     <article>
       <BackLink to="/morceaux" label="Morceaux" />
-      <h2>{song.favorite ? '★ ' : ''}{song.title}</h2>
-      <p className="muted">{song.artist} · {STATUS_LABELS[song.status]} · {song.chords.join(' ')}</p>
-      <div className="row">
-        <Link to={`/morceaux/${song.id}/pratique`} className="btn primary big" onClick={() => updateSettings(db, { lastSongId: song.id })}>▶ Pratiquer</Link>
+      <header className="song-hero">
+        <Cover title={song.title} artist={song.artist} />
+        <div className="grow">
+          <h2>{song.title}</h2>
+          <p className="muted">{song.artist}</p>
+          <span className={`pill ${song.status}`}>{STATUS_LABELS[song.status]}</span>
+        </div>
+      </header>
+      <div className="row song-actions">
+        <Link to={`/morceaux/${song.id}/pratique`} className="btn primary big" onClick={() => updateSettings(db, { lastSongId: song.id })}><Icon name="play" size={24} /> Pratiquer</Link>
+        <button type="button" className={`btn round${song.favorite ? ' on' : ''}`} aria-pressed={song.favorite} aria-label={song.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick={() => updateSong(db, song.id, { favorite: !song.favorite })}>
+          <Icon name={song.favorite ? 'starFull' : 'star'} size={24} />
+        </button>
       </div>
+      <dl className="facts">
+        <div><dt>Tonalité</dt><dd>{song.key ?? '–'}</dd></div>
+        <div><dt>Tempo</dt><dd>{song.workTempo ?? song.originalTempo ?? '–'}</dd></div>
+        <div><dt>Capo</dt><dd>{song.capo || 'Sans'}</dd></div>
+        <div><dt>Niveau</dt><dd><Difficulty value={song.difficulty} /></dd></div>
+      </dl>
+      <p className="chord-names" aria-label="Accords du morceau">{song.chords.map((c) => <span key={c}>{c}</span>)}</p>
+      {song.tuning !== 'standard' && <p className="muted">Accordage : {getTuning(song.tuning).label}</p>}
       {song.nextStep && <p className="next-step"><strong>Prochaine étape :</strong> {song.nextStep}</p>}
 
       <section className="card" aria-labelledby="versions">
@@ -84,11 +104,11 @@ export function SongPage() {
             );
           })}
         </ul>
-        <Link to={`/morceaux/importer?morceau=${song.id}`} className="btn">+ Ajouter une version</Link>
+        <Link to={`/morceaux/importer?morceau=${song.id}`} className="btn"><Icon name="plus" /> Ajouter une version</Link>
       </section>
 
-      <section className="card" aria-labelledby="fiche">
-        <h3 id="fiche">Fiche</h3>
+      <details className="card fold">
+        <summary>Modifier la fiche</summary>
         <div className="form-grid">
           <div className="field"><label htmlFor="s-title">Titre</label><input id="s-title" type="text" value={d.title} onChange={(e) => set({ title: e.target.value })} /></div>
           <div className="field"><label htmlFor="s-artist">Artiste</label><input id="s-artist" type="text" value={d.artist} onChange={(e) => set({ artist: e.target.value })} /></div>
@@ -120,12 +140,9 @@ export function SongPage() {
         <div className="field"><label htmlFor="s-notes">Notes</label><textarea id="s-notes" rows={3} value={d.notes} onChange={(e) => set({ notes: e.target.value })} /></div>
         <div className="row">
           <button type="button" className="btn primary" onClick={save}>Enregistrer la fiche</button>
-          <button type="button" className="btn" aria-pressed={song.favorite} onClick={() => updateSong(db, song.id, { favorite: !song.favorite })}>
-            {song.favorite ? '★ Favori' : '☆ Ajouter aux favoris'}
-          </button>
         </div>
         {saved && <p role="status" className="ok">Fiche enregistrée.</p>}
-      </section>
+      </details>
 
       {playlists.length > 0 && (
         <section className="card" aria-labelledby="in-lists">

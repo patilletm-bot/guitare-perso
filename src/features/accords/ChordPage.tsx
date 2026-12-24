@@ -9,6 +9,8 @@ import { STANDARD } from '../../music/tunings';
 import { playNotes } from '../../audio/pluck';
 import { BackLink } from '../../ui/BackLink';
 import { ChordDiagram } from '../../ui/ChordDiagram';
+import { Difficulty } from '../../ui/Difficulty';
+import { Icon } from '../../ui/Icon';
 import { NotFound } from '../../ui/NotFound';
 import { useSettings } from '../../app/useSettings';
 import { toggleChordFlag } from './chordProgress';
@@ -46,12 +48,12 @@ export function ChordPage() {
           <p>
             <strong>Notes :</strong> {tones.map((t) => `${noteName(t)} (${frenchName(t)})`).join(', ')}
           </p>
-          <p className="muted">Accord {QUALITIES[parsed.quality]?.label}. Difficulté {'●'.repeat(shape.difficulty)}{'○'.repeat(3 - shape.difficulty)}</p>
+          <p className="muted">Accord {QUALITIES[parsed.quality]?.label}. Difficulté <Difficulty value={shape.difficulty} max={3} /></p>
           <div className="row">
-            <button type="button" className="btn primary" onClick={() => playNotes(midis, 0.035)}>▶ Écouter gratté</button>
-            <button type="button" className="btn" onClick={() => playNotes(midis, 0.45)}>▶ Corde par corde</button>
+            <button type="button" className="btn primary" onClick={() => playNotes(midis, 0.035)}><Icon name="play" /> Écouter gratté</button>
+            <button type="button" className="btn" onClick={() => playNotes(midis, 0.45)}><Icon name="play" /> Corde par corde</button>
           </div>
-          <Link to={`/outils/accords/${encodeURIComponent(shape.id)}/verifier`} className="btn primary">Vérifier cet accord</Link>
+          <Link to={`/outils/accords/${encodeURIComponent(shape.id)}/verifier`} className="btn"><Icon name="mic" /> Vérifier cet accord</Link>
           {progress?.lastCheckedAt && <p className="muted small">Dernière vérification : {new Date(progress.lastCheckedAt).toLocaleDateString('fr-FR')}</p>}
         </div>
       </div>
@@ -76,10 +78,10 @@ export function ChordPage() {
       <section className="card">
         <div className="row">
           <button type="button" className="btn" aria-pressed={!!progress?.favorite} onClick={() => toggleChordFlag(db, shape.id, 'favorite')}>
-            {progress?.favorite ? '★ Favori' : '☆ Ajouter aux favoris'}
+            <Icon name={progress?.favorite ? 'starFull' : 'star'} /> {progress?.favorite ? 'Favori' : 'Ajouter aux favoris'}
           </button>
           <button type="button" className="btn" aria-pressed={!!progress?.mastered} onClick={() => toggleChordFlag(db, shape.id, 'mastered')}>
-            {progress?.mastered ? '✓ Maîtrisé' : 'Marquer comme maîtrisé'}
+            <Icon name="check" /> {progress?.mastered ? 'Maîtrisé' : 'Marquer comme maîtrisé'}
           </button>
         </div>
       </section>

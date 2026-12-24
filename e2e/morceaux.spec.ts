@@ -6,11 +6,12 @@ test('« What’s Up » en mode pratique : simplification, transposition, boucle
   await page.goto('/#/morceaux');
   await page.getByRole('link', { name: /What's Up/ }).click();
   await expect(page.locator('.next-step')).toContainText('80 BPM');
-  await page.getByRole('link', { name: '▶ Pratiquer' }).click();
+  await page.getByRole('link', { name: 'Pratiquer' }).click();
 
   const chordLine = page.locator('.song-line.chords').first();
   await expect(chordLine).toHaveText('| A      | Bm7*   | D      | A      |');
   await expect(page.getByText(/\* Simplification : Bm7 ← Bm/)).toBeVisible();
+  await page.getByText('Réglages de pratique').click();
   await page.getByRole('button', { name: 'Transposer d’un demi-ton plus haut' }).click();
   await page.getByRole('button', { name: 'Transposer d’un demi-ton plus haut' }).click();
   await expect(chordLine).toHaveText('| B7*    | C#m7*  | E      | B7*    |');
@@ -31,14 +32,14 @@ test('« What’s Up » en mode pratique : simplification, transposition, boucle
 
   // Tempo progressif puis défilement après le décompte.
   await page.getByLabel(/Tempo progressif/).check();
-  await page.getByRole('button', { name: '▶ Défilement' }).click();
+  await page.getByRole('button', { name: 'Défilement', exact: true }).click();
   await page.clock.runFor(3500);
-  await expect(page.getByRole('button', { name: '❚❚ Pause' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
   await page.clock.runFor(20_000);
   await expect(page.locator('.practice-status')).toContainText(/tour \d+/);
   const status = await page.locator('.practice-status').textContent();
   expect(Number(status!.match(/(\d+) BPM/)![1])).toBeGreaterThan(72);
-  await page.getByRole('button', { name: '❚❚ Pause' }).click();
+  await page.getByRole('button', { name: 'Pause' }).click();
 
   // Les préférences sont mémorisées pour le morceau.
   await page.reload();
@@ -47,7 +48,7 @@ test('« What’s Up » en mode pratique : simplification, transposition, boucle
 
 test('import d’une tablature : nettoyage visible, annulable, puis correction et export texte', async ({ page }) => {
   await page.goto('/#/morceaux');
-  await page.getByRole('link', { name: '+ Importer une tablature' }).click();
+  await page.getByRole('link', { name: 'Importer une tablature' }).click();
   await page.getByLabel('Titre').fill('Mon morceau test');
   await page.getByLabel('Artiste').fill('Un artiste');
   await page.getByLabel(/Texte de la tablature/).fill(UG_STYLE);
@@ -79,7 +80,7 @@ test('import d’une tablature : nettoyage visible, annulable, puis correction e
   await page.getByRole('button', { name: 'Enregistrer les corrections' }).click();
   await expect(page.getByText(/2 corrections perso/)).toBeVisible();
 
-  await page.getByRole('link', { name: '▶ Pratiquer' }).click();
+  await page.getByRole('link', { name: 'Pratiquer' }).click();
   await expect(page.locator('.song-line.tab').first()).toBeVisible();
 });
 
@@ -93,14 +94,14 @@ test('recherche, filtres, favoris et playlists', async ({ page }) => {
   await page.getByRole('button', { name: 'Maîtrisé', exact: true }).click();
   await expect(page.getByRole('link', { name: /What's Up/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Tous', exact: true }).click();
-  await page.getByRole('button', { name: '★ Favoris' }).click();
+  await page.getByRole('button', { name: 'Favoris' }).click();
   await expect(page.getByRole('link', { name: /What's Up/ })).toBeVisible();
-  await page.getByRole('button', { name: '★ Favoris' }).click();
+  await page.getByRole('button', { name: 'Favoris' }).click();
 
   await page.getByLabel('Nom de la nouvelle liste').fill('Soirée');
   await page.getByRole('button', { name: 'Créer' }).click();
   await page.getByRole('link', { name: /Soirée/ }).click();
-  await page.getByRole('button', { name: '+ Ajouter' }).first().click();
+  await page.getByRole('button', { name: 'Ajouter' }).first().click();
   await expect(page.getByRole('heading', { name: 'Morceaux (1)' })).toBeVisible();
   await page.getByRole('radio', { name: /Setlist/ }).click();
   await page.goto('/#/morceaux');
@@ -113,7 +114,7 @@ test('recherche, filtres, favoris et playlists', async ({ page }) => {
 test('le dernier morceau travaillé est proposé sur Aujourd’hui', async ({ page }) => {
   await page.goto('/#/morceaux');
   await page.getByRole('link', { name: /What's Up/ }).click();
-  await page.getByRole('link', { name: '▶ Pratiquer' }).click();
+  await page.getByRole('link', { name: 'Pratiquer' }).click();
   await expect(page.locator('.song-line.chords').first()).toBeVisible();
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: "Aujourd'hui" }).click();
   await page.getByRole('link', { name: "Reprendre le morceau : What's Up" }).click();

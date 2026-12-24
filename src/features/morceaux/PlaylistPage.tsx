@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { db } from '../../data/db';
 import { BackLink } from '../../ui/BackLink';
+import { Cover } from '../../ui/Cover';
+import { Icon } from '../../ui/Icon';
 import { NotFound } from '../../ui/NotFound';
 import { movePlaylistItem, toggleInPlaylist } from './songs';
 
@@ -40,10 +42,11 @@ export function PlaylistPage() {
           if (!s) return null;
           return (
             <li key={id} className="list-item static">
-              <Link to={`/morceaux/${id}`} className="grow">{i + 1}. {s.title}</Link>
-              <button type="button" className="btn small" aria-label={`Monter ${s.title}`} disabled={i === 0} onClick={() => movePlaylistItem(db, playlist.id, i, -1)}>↑</button>
-              <button type="button" className="btn small" aria-label={`Descendre ${s.title}`} disabled={i === playlist.songIds.length - 1} onClick={() => movePlaylistItem(db, playlist.id, i, 1)}>↓</button>
-              <button type="button" className="btn small" aria-label={`Retirer ${s.title}`} onClick={() => toggleInPlaylist(db, playlist.id, id)}>✕</button>
+              <Cover title={s.title} artist={s.artist} />
+              <Link to={`/morceaux/${id}`} className="grow plain">{s.title}</Link>
+              <button type="button" className="btn small square" aria-label={`Monter ${s.title}`} disabled={i === 0} onClick={() => movePlaylistItem(db, playlist.id, i, -1)}><Icon name="up" /></button>
+              <button type="button" className="btn small square" aria-label={`Descendre ${s.title}`} disabled={i === playlist.songIds.length - 1} onClick={() => movePlaylistItem(db, playlist.id, i, 1)}><Icon name="down" /></button>
+              <button type="button" className="btn small square" aria-label={`Retirer ${s.title}`} onClick={() => toggleInPlaylist(db, playlist.id, id)}><Icon name="close" /></button>
             </li>
           );
         })}
@@ -54,8 +57,9 @@ export function PlaylistPage() {
           <ul className="list">
             {others.map((s) => (
               <li key={s.id} className="list-item static">
+                <Cover title={s.title} artist={s.artist} />
                 <span className="grow">{s.title}</span>
-                <button type="button" className="btn small" onClick={() => toggleInPlaylist(db, playlist.id, s.id)}>+ Ajouter</button>
+                <button type="button" className="btn small" onClick={() => toggleInPlaylist(db, playlist.id, s.id)}><Icon name="plus" size={18} /> Ajouter</button>
               </li>
             ))}
           </ul>

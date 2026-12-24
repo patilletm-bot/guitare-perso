@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
 import { getExercise } from '../../content/exercises';
 import { BackLink } from '../../ui/BackLink';
+import { Ring } from '../../ui/Ring';
 import { MetronomeControl } from '../../ui/MetronomeControl';
 import { TabView } from '../../ui/TabView';
 import { useWakeLock } from '../../platform/wakeLock';
@@ -202,9 +203,14 @@ export function SessionPlayer({ plan: initialPlan, back, startLabel }: Props) {
       </p>
       <h2>{step.label}</h2>
       <p className="focus">{step.focus}</p>
-      <div className={`timer${remaining <= 0 ? ' over' : ''}`} role="timer" aria-label="Temps restant pour cette étape">
-        {remaining > 0 ? formatClock(remaining) : `Temps écoulé +${formatClock(-remaining)}`}
+      <div className="step-bar" aria-hidden="true">
+        {plan.steps.map((s, i) => <i key={`${s.refId}-${i}`} className={i === index ? 'current' : done[i] ? 'done' : ''} style={{ flexGrow: s.minutes }} />)}
       </div>
+      <Ring className="timer-ring" stroke={5} ratio={elapsed / (step.minutes * 60)}>
+        <div className={`timer${remaining <= 0 ? ' over' : ''}`} role="timer" aria-label="Temps restant pour cette étape">
+          {remaining > 0 ? formatClock(remaining) : `Temps écoulé +${formatClock(-remaining)}`}
+        </div>
+      </Ring>
       <div className="row">
         <button type="button" className="btn primary grow" onClick={next}>
           {index < plan.steps.length - 1 ? 'Fait, étape suivante' : 'Fait, terminer'}

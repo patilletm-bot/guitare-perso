@@ -2,6 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import { db } from '../../data/db';
 import { getChord } from '../../content/chords';
+import { BackLink } from '../../ui/BackLink';
+import { Icon } from '../../ui/Icon';
 import { useSettings } from '../../app/useSettings';
 import { RESULT_LABELS } from './checks';
 
@@ -15,6 +17,8 @@ export function DiagnosticPage() {
 
   return (
     <>
+      <BackLink to="/outils" label="Outils" />
+      <h2>Vérifier mon jeu</h2>
       <p className="muted">Le micro écoute une corde à la fois et te dit laquelle sonne mal, pourquoi, et comment corriger. Sans micro, tu peux faire la même vérification à l’oreille.</p>
       <section className="card" aria-labelledby="etalonnage">
         <h2 id="etalonnage">Étalonnage</h2>
@@ -40,11 +44,13 @@ export function DiagnosticPage() {
       <ul className="list">
         <li>
           <Link to="/outils/diagnostic/note" className="list-item">
+            <span className="thumb" data-tone="surf"><Icon name="note" size={24} /></span>
             <span className="grow"><strong>Vérifier une note</strong><span className="muted block">Une corde, une case : justesse et tenue.</span></span>
           </Link>
         </li>
         <li>
           <Link to="/outils/diagnostic/posture" className="list-item">
+            <span className="thumb" data-tone="shell"><Icon name="hand" size={24} /></span>
             <span className="grow"><strong>Auto-vérification de posture</strong><span className="muted block">Installation, main gauche, main droite, son.</span></span>
           </Link>
         </li>

@@ -5,6 +5,7 @@ import { getTuning } from '../../music/tunings';
 import { playNotes } from '../../audio/pluck';
 import { BackLink } from '../../ui/BackLink';
 import { Fretboard } from '../../ui/Fretboard';
+import { Icon } from '../../ui/Icon';
 import { useSettings } from '../../app/useSettings';
 
 export function GammesPage() {
@@ -64,7 +65,7 @@ export function GammesPage() {
       </p>
       <Fretboard notes={notes} maxFret={maxFret} labels={labels} leftHanded={settings.leftHanded} preferFlats={flats} />
       <p className="muted small">Corde aiguë en haut, comme en tablature. Les fondamentales sont dans un carré plein. Accordage : {tuning.label}.</p>
-      <button type="button" className="btn primary" onClick={() => playNotes(scaleAscending(lowRoot, type), 0.35)}>▶ Écouter la gamme</button>
+      <button type="button" className="btn primary" onClick={() => playNotes(scaleAscending(lowRoot, type), 0.35)}><Icon name="play" /> Écouter la gamme</button>
     </>
   );
 }

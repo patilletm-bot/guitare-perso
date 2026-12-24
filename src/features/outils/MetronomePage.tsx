@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BackLink } from '../../ui/BackLink';
 import { Metronome } from '../../audio/metronome';
 import { MAX_BPM, MIN_BPM, clampBpm, tapTempo } from '../../audio/schedule';
+import { Icon } from '../../ui/Icon';
 import { useWakeLock } from '../../platform/wakeLock';
 
 export const SIGNATURES = [
@@ -76,7 +77,7 @@ export function MetronomePage() {
     <>
       <BackLink to="/outils" label="Outils" />
       <h2>Métronome</h2>
-      <section className="card metronome" aria-label="Métronome">
+      <section className="card metronome metronome-page" aria-label="Métronome">
         <div className="metronome-row">
           <button type="button" className="btn" onClick={() => change(-5)} aria-label="Tempo moins 5">−5</button>
           <button type="button" className="btn" onClick={() => change(-1)} aria-label="Tempo moins 1">−1</button>
@@ -99,7 +100,7 @@ export function MetronomePage() {
         </div>
         <div className="row">
           <button type="button" className={`btn big grow ${running ? 'danger' : 'primary'}`} onClick={toggle} aria-pressed={running}>
-            {running ? 'Arrêter' : 'Démarrer'}
+            <Icon name={running ? 'pause' : 'play'} size={22} /> {running ? 'Arrêter' : 'Démarrer'}
           </button>
           <button type="button" className="btn big" onClick={tap}>Taper le tempo</button>
         </div>
@@ -128,7 +129,7 @@ export function MetronomePage() {
             ))}
           </fieldset>
         )}
-        <label className="check">
+        <label className="check switch">
           <input type="checkbox" checked={accent} onChange={(e) => setAccent(e.target.checked)} />
           <span>Accentuer le premier temps</span>
         </label>
