@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { db } from '../../data/db';
 import { BackLink } from '../../ui/BackLink';
@@ -11,9 +11,12 @@ import { movePlaylistItem, toggleInPlaylist } from './songs';
 export function PlaylistPage() {
   const { playlistId = '' } = useParams();
   const navigate = useNavigate();
-  const playlist = useLiveQuery(() => db.playlists.get(playlistId), [playlistId]);
+  const playlist = useLiveQuery(() => db.playlists.get(playlistId).then((x) => x ?? null), [playlistId]);
   const songs = useLiveQuery(() => db.songs.toArray(), []) ?? [];
   const [confirm, setConfirm] = useState(false);
+  // Copie locale du nom : la base répond trop tard pour piloter la frappe lettre par lettre.
+  const [name, setName] = useState<string | null>(null);
+  useEffect(() => setName(null), [playlistId]);
   if (playlist === undefined) return <p className="muted">Chargement…</p>;
   if (!playlist) return <NotFound back="/morceaux" />;
   const byId = new Map(songs.map((s) => [s.id, s]));
@@ -24,7 +27,9 @@ export function PlaylistPage() {
       <BackLink to="/morceaux" label="Morceaux" />
       <div className="field">
         <label htmlFor="pl-name">Nom</label>
-        <input id="pl-name" type="text" value={playlist.name} onChange={(e) => db.playlists.update(playlist.id, { name: e.target.value })} />
+        <input id="pl-name" type="text" value={name ?? playlist.name}
+          onChange={(e) => { setName(e.target.value); if (e.target.value.trim()) void db.playlists.update(playlist.id, { name: e.target.value.trim() }); }}
+          onBlur={() => { if (!name?.trim()) setName(null); }} />
       </div>
       <fieldset className="segmented">
         <legend>Type</legend>

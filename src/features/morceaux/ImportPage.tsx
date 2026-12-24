@@ -5,7 +5,7 @@ import { db } from '../../data/db';
 import { BackLink } from '../../ui/BackLink';
 import { ImportEditor, type EditorState } from './ImportEditor';
 import { addVersion, createSongFromImport, updateSong } from './songs';
-import { findExisting, splitTitle, takeShare } from './share';
+import { clearShare, findExisting, peekShare, splitTitle } from './share';
 import { SCORE_ACCEPT, ScoreFileError, addScoreFile, checkScoreFile } from '../partitions/scores';
 import { readScoreMeta } from '../partitions/scoreMeta';
 
@@ -16,8 +16,8 @@ export function ImportPage() {
   // Choix « nouveau morceau » ou « version d'un morceau existant » (null = suivre la suggestion).
   const [picked, setPicked] = useState<string | null>(null);
   const navigate = useNavigate();
-  // Texte reçu par « Partager » depuis le navigateur (lu une seule fois).
-  const [shared] = useState(() => (params.get('partage') ? takeShare(window.sessionStorage) : null));
+  // Texte reçu par « Partager » depuis le navigateur (gardé jusqu'à l'enregistrement).
+  const [shared] = useState(() => (params.get('partage') ? peekShare(window.sessionStorage) : null));
   const guess = shared ? splitTitle(shared.title) : { title: '', artist: '' };
   const [title, setTitle] = useState(guess.title);
   const [artist, setArtist] = useState(guess.artist);
@@ -65,9 +65,11 @@ export function ImportPage() {
     const draft = { ...state, title, artist };
     if (songId) {
       await addVersion(db, songId, draft);
+      clearShare(window.sessionStorage);
       navigate(`/morceaux/${songId}`);
     } else {
       const id = await createSongFromImport(db, draft);
+      clearShare(window.sessionStorage);
       navigate(`/morceaux/${id}`);
     }
   }

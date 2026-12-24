@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { captureShare, cleanTitle, findExisting, readShare, splitTitle, takeShare } from './share';
+import { captureShare, cleanTitle, findExisting, readShare, splitTitle, clearShare, peekShare } from './share';
 
 describe('partage vers l’appli', () => {
   it('lit le texte partagé et sépare l’adresse ajoutée en fin de texte', () => {
@@ -20,8 +20,11 @@ describe('partage vers l’appli', () => {
     const ok = captureShare({ search: '?text=A%20D%20E', pathname: '/guitare-perso/' } as Location, sessionStorage, { replaceState: (_a: unknown, _b: string, url: string) => calls.push(url) } as unknown as History);
     expect(ok).toBe(true);
     expect(calls).toEqual(['/guitare-perso/#/morceaux/importer?partage=1']);
-    expect(takeShare(sessionStorage)!.text).toBe('A D E');
-    expect(takeShare(sessionStorage)).toBeNull();
+    expect(peekShare(sessionStorage)!.text).toBe('A D E');
+    // Encore là après un rechargement, effacé seulement une fois enregistré.
+    expect(peekShare(sessionStorage)!.text).toBe('A D E');
+    clearShare(sessionStorage);
+    expect(peekShare(sessionStorage)).toBeNull();
   });
 });
 

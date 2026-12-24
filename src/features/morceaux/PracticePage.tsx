@@ -26,7 +26,7 @@ function lineEl(i: number): HTMLElement | null {
 
 export function PracticePage() {
   const { songId = '' } = useParams();
-  const song = useLiveQuery(() => db.songs.get(songId), [songId]);
+  const song = useLiveQuery(() => db.songs.get(songId).then((x) => x ?? null), [songId]);
   const version = useLiveQuery(async () => {
     const all = await db.songVersions.where('songId').equals(songId).toArray();
     return all.find((v) => v.active) ?? all[0] ?? null;
@@ -70,6 +70,10 @@ function Practice({ song, sections }: { song: Song; sections: import('../../data
   const [stepBpm, setStepBpm] = useState(2);
   const [targetBpm, setTargetBpm] = useState(clampBpm(song.originalTempo ?? baseTempo + 20));
   const [turns, setTurns] = useState(0);
+
+  // Quitter la page pendant le décompte l'arrête.
+  const countdown = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => countdown.current.forEach(clearTimeout), []);
 
   const savePrefs = (patch: Partial<SongPracticePrefs>) => updateSong(db, song.id, { practice: { ...prefs, ...patch } });
 
@@ -117,8 +121,8 @@ function Practice({ song, sections }: { song: Song; sections: import('../../data
     const startEl = loop.a !== null ? lineEl(loop.a) : document.querySelector<HTMLElement>('.practice .song-lines');
     if (startEl) window.scrollTo(0, startEl.getBoundingClientRect().top + window.scrollY - window.innerHeight * READING_LINE);
     const beat = 60000 / bpm;
-    [4, 3, 2, 1].forEach((n, i) => setTimeout(() => { setCount(n); playBeep(n === 4 ? 'bar' : 'beat'); }, i * beat));
-    setTimeout(() => { setCount(null); setPlaying(true); }, 4 * beat);
+    countdown.current = [4, 3, 2, 1].map((n, i) => setTimeout(() => { setCount(n); playBeep(n === 4 ? 'bar' : 'beat'); }, i * beat));
+    countdown.current.push(setTimeout(() => { setCount(null); setPlaying(true); }, 4 * beat));
   }
 
   function pickLine(i: number) {

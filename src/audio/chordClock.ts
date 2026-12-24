@@ -28,6 +28,7 @@ export class ChordClock {
   private fallback: ReturnType<typeof setInterval> | null = null;
   private listeners = new Set<(p: ClockPosition | null) => void>();
   private timers = new Set<ReturnType<typeof setTimeout>>();
+  private ending = false;
   running = false;
 
   onPosition(fn: (p: ClockPosition | null) => void): () => void {
@@ -45,6 +46,7 @@ export class ChordClock {
     this.step = 0;
     this.nextTime = ctx.currentTime + 0.12;
     this.running = true;
+    this.ending = false;
     try {
       this.worker = new Worker(new URL('./tickWorker.ts', import.meta.url), { type: 'module' });
       this.worker.onmessage = () => this.pump();
@@ -84,7 +86,7 @@ export class ChordClock {
   }
 
   private pump(): void {
-    if (!this.running) return;
+    if (!this.running || this.ending) return;
     const ctx = getAudioContext();
     const meter = meterOf(this.style);
     const perBar = stepsPerBar(meter);
@@ -94,7 +96,7 @@ export class ChordClock {
       if (!pos) {
         const t = setTimeout(() => this.stop(), Math.max(0, (this.nextTime - ctx.currentTime) * 1000));
         this.timers.add(t);
-        this.running = false;
+        this.ending = true;
         return;
       }
       if (pos.step % perBeat === 0 && this.out) {

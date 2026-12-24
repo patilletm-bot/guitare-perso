@@ -109,7 +109,8 @@ export function suggestCapo(chords: string[], maxCapo = 7): CapoSuggestion[] {
  * Toujours présentées comme des simplifications, jamais substituées en silence.
  */
 const SIMPLIFY_BY_QUALITY: Record<string, (root: PitchClass) => { quality: string; why: string } | null> = {
-  m: () => ({ quality: 'm7', why: 'Le mineur septième évite souvent le barré et garde la couleur mineure.' }),
+  // Seulement là où le m7 se joue sans barré : F♯m7, Si m7 et C♯m7 (Gm7 ou Cm7 ne seraient pas plus faciles).
+  m: (root) => ([1, 6, 11].includes(root) ? { quality: 'm7', why: 'Le mineur septième évite le barré et garde la couleur mineure.' } : null),
   '': (root) =>
     root === 5 ? { quality: 'maj7', why: 'Fmaj7 évite le barré complet et garde la couleur majeure.' }
     : root === 11 ? { quality: '7', why: 'B7 se joue en position ouverte, sans barré.' }

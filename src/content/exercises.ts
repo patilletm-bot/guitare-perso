@@ -307,7 +307,7 @@ E|-5-8-----------------------------|`,
     instructions: [
       'Joue la case 9 de la 3e corde et écoute la note cible (Mi).',
       'Joue la case 7, puis pousse la corde vers le haut avec l’annulaire, aidé de l’index et du majeur derrière lui.',
-      'Monte jusqu’à entendre la même note que la case 9. Vérifie avec l’accordeur dès qu’il sera disponible.',
+      'Monte jusqu’à entendre la même note que la case 9. Vérifie avec l’accordeur (Outils).',
       'Commence par des demi-tons (cible : case 8), puis des tons entiers.',
     ],
     vigilance: ['La force vient de la rotation du poignet, pas des doigts seuls.', 'Plusieurs doigts poussent ensemble.', 'Les cordes de nylon d’une guitare classique ne sont pas faites pour ça : électrique uniquement.'],

@@ -37,6 +37,8 @@ export function buildGrid(sections: SongSection[]): { name: string; bars: GridBa
         for (const cell of l.text.split('|')) {
           const chords = chordTokens(cell).slice(0, 4);
           if (chords.length) bars.push({ section: name, chords });
+          // « % » : on rejoue la mesure précédente.
+          else if (cell.trim() === '%' && bars.length) bars.push(bars.at(-1)!);
         }
       } else {
         for (const c of chordTokens(l.text)) bars.push({ section: name, chords: [c] });

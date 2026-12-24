@@ -40,7 +40,8 @@ export function MinuteurPage() {
 
   const over = target > 0 && elapsed >= target * 60;
   useEffect(() => {
-    if (over && !chimed.current) {
+    if (!over) chimed.current = false;
+    else if (!chimed.current) {
       chimed.current = true;
       playChime();
     }

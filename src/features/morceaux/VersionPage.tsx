@@ -10,7 +10,7 @@ import { revertedKeys, updateVersion } from './songs';
 export function VersionPage() {
   const { songId = '', versionId = '' } = useParams();
   const navigate = useNavigate();
-  const version = useLiveQuery(() => db.songVersions.get(versionId), [versionId]);
+  const version = useLiveQuery(() => db.songVersions.get(versionId).then((x) => x ?? null), [versionId]);
   const [state, setState] = useState<EditorState | null>(null);
   const [notes, setNotes] = useState('');
 
@@ -21,7 +21,7 @@ export function VersionPage() {
     }
   }, [version, state]);
 
-  if (version === undefined) return <p className="muted">Chargement…</p>;
+  if (version === undefined || (version && !state)) return <p className="muted">Chargement…</p>;
   if (!version || !state) return <NotFound back={`/morceaux/${songId}`} />;
 
   return (

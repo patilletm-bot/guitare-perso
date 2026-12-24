@@ -11,6 +11,12 @@ export function downloadText(fileName: string, content: string, mime = 'applicat
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function readFileAsText(file: File): Promise<string> {
-  return file.text();
+/** Lit un fichier texte en UTF-8, ou en Windows-1252 pour les vieux fichiers dont les accents ne sont pas en UTF-8. */
+export async function readFileAsText(file: File): Promise<string> {
+  const bytes = await file.arrayBuffer();
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
 }

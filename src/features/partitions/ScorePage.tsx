@@ -17,8 +17,8 @@ export function assetUrl(path: string): string {
 
 export function ScorePage() {
   const { songId = '', scoreId = '' } = useParams();
-  const song = useLiveQuery(() => db.songs.get(songId), [songId]);
-  const file = useLiveQuery(() => db.scoreFiles.get(scoreId), [scoreId]);
+  const song = useLiveQuery(() => db.songs.get(songId).then((x) => x ?? null), [songId]);
+  const file = useLiveQuery(() => db.scoreFiles.get(scoreId).then((x) => x ?? null), [scoreId]);
   useWakeLock(true);
   if (song === undefined || file === undefined) return <p className="muted">Chargement…</p>;
   if (!song || !file || file.songId !== songId) return <NotFound back={`/morceaux/${songId}`} />;
@@ -44,6 +44,10 @@ function Score({ songTitle, songId, file }: { songTitle: string; songId: string;
   const [notation, setNotation] = useState(false);
   const [title, setTitle] = useState('');
 
+  // Réglages lus à la création du lecteur, qui se charge après l'affichage des commandes.
+  const live = useRef({ track, speed, metronome, countIn, loop, notation });
+  live.current = { track, speed, metronome, countIn, loop, notation };
+
   useEffect(() => {
     let cancelled = false;
     let instance: AlphaTabApi | null = null;
@@ -52,7 +56,7 @@ function Score({ songTitle, songId, file }: { songTitle: string; songId: string;
         if (cancelled || !host.current) return;
         instance = new at.AlphaTabApi(host.current, {
           core: { fontDirectory: assetUrl('alphatab/font/'), useWorkers: false },
-          display: { staveProfile: 'Tab', layoutMode: 'Page', scale: 0.95 },
+          display: { staveProfile: live.current.notation ? 'ScoreTab' : 'Tab', layoutMode: 'Page', scale: 0.95 },
           player: {
             enablePlayer: true,
             enableCursor: true,
@@ -79,9 +83,12 @@ function Score({ songTitle, songId, file }: { songTitle: string; songId: string;
           setStatus('erreur');
           setError(e instanceof Error ? e.message : String(e));
         });
-        instance.countInVolume = 1;
-        instance.metronomeVolume = 1;
-        instance.load(bytes, [file.trackIndex]);
+        const l = live.current;
+        instance.countInVolume = l.countIn ? 1 : 0;
+        instance.metronomeVolume = l.metronome ? 1 : 0;
+        instance.playbackSpeed = l.speed;
+        instance.isLooping = l.loop;
+        instance.load(bytes, [l.track]);
       })
       .catch((e: unknown) => {
         setStatus('erreur');
@@ -92,7 +99,7 @@ function Score({ songTitle, songId, file }: { songTitle: string; songId: string;
       instance?.destroy();
       api.current = null;
     };
-  }, [bytes, file.trackIndex]);
+  }, [bytes]);
 
   useEffect(() => { if (api.current) api.current.playbackSpeed = speed; }, [speed]);
   useEffect(() => { if (api.current) api.current.metronomeVolume = metronome ? 1 : 0; }, [metronome]);

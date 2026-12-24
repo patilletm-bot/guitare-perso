@@ -1,6 +1,6 @@
 import type { ChordProgress, Song } from '../../data/types';
 import { getChord } from '../../content/chords';
-import { simplifyChord } from '../../music/chords';
+import { missingChords } from './ready';
 
 export interface LibraryFilter {
   query: string;
@@ -26,9 +26,9 @@ export function masteredSymbols(progress: readonly ChordProgress[]): Set<string>
   return new Set(progress.filter((p) => p.mastered).map((p) => getChord(p.chordId)?.symbol).filter((s): s is string => !!s));
 }
 
-/** Jouable si chaque accord (ou sa simplification) est maîtrisé. */
+/** Jouable selon la même règle que « Prêt à jouer ». */
 export function isPlayable(song: Song, mastered: Set<string>): boolean {
-  return song.chords.length > 0 && song.chords.every((c) => mastered.has(c) || (!!simplifyChord(c) && mastered.has(simplifyChord(c)!.to)));
+  return song.chords.length > 0 && missingChords(song, mastered).length === 0;
 }
 
 export function filterSongs(songs: readonly Song[], f: LibraryFilter, mastered: Set<string>): Song[] {

@@ -103,7 +103,7 @@ export function ChordCheckPage() {
             {check.phase === 'off' && (
               <>
                 <p>Forme l’accord, puis joue les cordes <strong>une par une</strong>, de la plus grave à la plus aiguë, quand l’appli te les demande. Laisse sonner chaque corde.</p>
-                {!settings.calibration && <p className="muted small">Conseil : fais d’abord l’<Link to="/outils/diagnostic/etalonnage">étalonnage du micro</Link> (30 secondes) pour des verdicts plus sûrs.</p>}
+                {!settings.calibration && <p className="muted small">Conseil : fais d’abord l’<Link to="/outils/diagnostic/etalonnage">étalonnage du micro</Link> (10 secondes) pour des verdicts plus sûrs.</p>}
                 <p className="muted small">Le micro ne s’allume qu’à l’appui sur le bouton et se coupe à la fin. Rien n’est enregistré ni envoyé.</p>
               </>
             )}
@@ -161,7 +161,7 @@ export function ChordCheckPage() {
       ) : (
         <>
           <section className="card" aria-label="Vérification à l’oreille">
-            <p>Forme l’accord et joue chaque corde seule. Compare avec la note de référence, puis dis comment elle sonne.</p>
+            <p>Forme l’accord et joue chaque corde seule. Écoute si elle sonne clair, puis dis ce que tu entends.</p>
             <ol className="self-check">
               {targets.map((t) => (
                 <li key={t.index}>
