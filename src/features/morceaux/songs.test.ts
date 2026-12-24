@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { ROCK_PACK } from '../../content/rockPack';
+import { chordForSymbol } from '../../content/chords';
 import { createDb, type GuitareDb } from '../../data/db';
 import { WHATS_UP_ID, WHATS_UP_RAW } from '../../content/whatsUp';
 import { parseTab, changeKey } from './tabParser';
@@ -36,11 +38,30 @@ describe('« What’s Up » préchargé', () => {
     const db = fresh();
     await ensureSeed(db);
     await ensureSeed(db);
-    expect(await db.songs.count()).toBe(1);
+    expect(await db.songs.count()).toBe(1 + ROCK_PACK.length);
     await deleteSong(db, WHATS_UP_ID);
+    await deleteSong(db, ROCK_PACK[0]!.song.id);
     await ensureSeed(db);
-    expect(await db.songs.count()).toBe(0);
-    expect(await db.songVersions.count()).toBe(0);
+    expect(await db.songs.count()).toBe(ROCK_PACK.length - 1);
+    expect(await db.songs.get(WHATS_UP_ID)).toBeUndefined();
+    expect(await db.songVersions.count()).toBe(ROCK_PACK.length - 1);
+  });
+});
+
+describe('pack de morceaux rock', () => {
+  it('ajouté aussi dans une base existante qui avait déjà What’s Up', async () => {
+    const db = fresh();
+    await db.meta.put({ key: 'seed:whats-up', value: '2026-12-21T10:00:00.000Z' });
+    await ensureSeed(db);
+    expect(await db.songs.count()).toBe(ROCK_PACK.length);
+  });
+
+  it.each(ROCK_PACK.map((p) => [p.song.title, p] as const))('%s : grille lisible et accords connus', (_t, p) => {
+    const parsed = parseTab(p.raw);
+    expect(parsed.changes.filter((c) => c.action === 'ambigu-paroles')).toEqual([]);
+    expect(new Set(p.song.chords)).toEqual(new Set(parsed.chords));
+    for (const c of p.song.chords) expect(chordForSymbol(c), c).toBeDefined();
+    expect(p.song.workTempo!).toBeLessThan(p.song.originalTempo ?? 999);
   });
 });
 
@@ -89,7 +110,7 @@ describe('bibliothèque', () => {
   it('filtres : recherche sans accents, statut, accords maîtrisés (simplifications comprises)', async () => {
     const db = fresh();
     await ensureSeed(db);
-    const songs = await db.songs.toArray();
+    const songs = (await db.songs.toArray()).filter((x) => x.id === WHATS_UP_ID);
     const mastered = masteredSymbols([
       { chordId: 'A', favorite: false, mastered: true, lastCheckedAt: null },
       { chordId: 'D', favorite: false, mastered: true, lastCheckedAt: null },

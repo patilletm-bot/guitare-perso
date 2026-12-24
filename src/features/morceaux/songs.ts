@@ -9,6 +9,7 @@ import { rewriteChordLine } from './chordLine';
 import type { CleanupChange } from '../../data/types';
 
 export const SEED_KEY = 'seed:whats-up';
+import { ROCK_PACK, ROCK_PACK_SEED_KEY, packSongToSong } from '../../content/rockPack';
 
 /** Précharge « What's Up » une seule fois : s'il est supprimé ensuite, il ne revient pas. */
 export async function ensureSeed(db: GuitareDb, now = new Date()): Promise<void> {
@@ -31,6 +32,37 @@ export async function ensureSeed(db: GuitareDb, now = new Date()): Promise<void>
       active: true,
     });
     await db.meta.put({ key: SEED_KEY, value: at });
+  });
+  await seedRockPack(db, now);
+}
+
+/**
+ * Pack de morceaux rock : ajouté une seule fois, y compris dans une base déjà existante.
+ * Un morceau supprimé par l'utilisateur ne revient pas (le pack est marqué comme posé).
+ */
+export async function seedRockPack(db: GuitareDb, now = new Date()): Promise<void> {
+  await db.transaction('rw', db.meta, db.songs, db.songVersions, async () => {
+    if (await db.meta.get(ROCK_PACK_SEED_KEY)) return;
+    const at = now.toISOString();
+    for (const p of ROCK_PACK) {
+      if (await db.songs.get(p.song.id)) continue;
+      const parsed = parseTab(p.raw);
+      await db.songs.put(packSongToSong(p, at));
+      await db.songVersions.put({
+        id: p.versionId,
+        songId: p.song.id,
+        label: 'Fiche de travail',
+        source: 'Préchargé avec l’appli (grille, rythme et conseils, sans paroles)',
+        importedAt: at,
+        rawText: p.raw,
+        sections: parsed.sections,
+        cleanupLog: parsed.changes,
+        personalCorrections: '',
+        reliability: p.reliability,
+        active: true,
+      });
+    }
+    await db.meta.put({ key: ROCK_PACK_SEED_KEY, value: at });
   });
 }
 

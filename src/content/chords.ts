@@ -75,6 +75,9 @@ export const CHORDS: readonly ChordShape[] = [
   { id: 'F5', symbol: 'F5', label: 'Power chord de Fa', category: 'power', frets: [1, 3, 3, -1, -1, -1], fingers: [1, 3, 4, 0, 0, 0], difficulty: 2, tip: 'Même forme que G5, deux cases plus bas.' },
   { id: 'C5', symbol: 'C5', label: 'Power chord de Do', category: 'power', frets: [-1, 3, 5, 5, -1, -1], fingers: [0, 1, 3, 4, 0, 0], difficulty: 2, tip: 'Forme mobile sur la 5e corde ; le bout de l’index étouffe la 6e.' },
   { id: 'B5', symbol: 'B5', label: 'Power chord de Si', category: 'power', frets: [-1, 2, 4, 4, -1, -1], fingers: [0, 1, 3, 4, 0, 0], difficulty: 2, tip: 'Forme mobile sur la 5e corde, case 2.' },
+  { id: 'Bb5', symbol: 'Bb5', label: 'Power chord de Si bémol', category: 'power', frets: [-1, 1, 3, 3, -1, -1], fingers: [0, 1, 3, 4, 0, 0], difficulty: 2, tip: 'Forme mobile sur la 5e corde, case 1 : utile dans Smoke on the Water.' },
+  { id: 'Db5', symbol: 'Db5', label: 'Power chord de Ré bémol', category: 'power', frets: [-1, 4, 6, 6, -1, -1], fingers: [0, 1, 3, 4, 0, 0], difficulty: 2, tip: 'Forme mobile sur la 5e corde, case 4.' },
+  { id: 'Ab5', symbol: 'Ab5', label: 'Power chord de La bémol', category: 'power', frets: [4, 6, 6, -1, -1, -1], fingers: [1, 3, 4, 0, 0, 0], difficulty: 2, tip: 'Forme mobile sur la 6e corde, case 4.' },
 
   // Barrés
   { id: 'F-petit', symbol: 'F', label: 'Fa majeur (petit barré)', category: 'barre', frets: [-1, -1, 3, 2, 1, 1], fingers: [0, 0, 3, 2, 1, 1], barre: { fret: 1, fromString: 4, toString: 5 }, difficulty: 2, tip: 'L’index couche les 2 cordes aiguës : une étape avant le grand barré.', simplerId: 'Fmaj7', variantIds: ['F'] },
@@ -84,6 +87,7 @@ export const CHORDS: readonly ChordShape[] = [
   { id: 'B', symbol: 'B', label: 'Si majeur (barré)', category: 'barre', frets: [-1, 2, 4, 4, 4, 2], fingers: [0, 1, 2, 3, 4, 1], barre: { fret: 2, fromString: 1, toString: 5 }, difficulty: 3, tip: 'Forme de La barrée en case 2.', simplerId: 'B7' },
   { id: 'Cm', symbol: 'Cm', label: 'Do mineur (barré)', category: 'barre', frets: [-1, 3, 5, 5, 4, 3], fingers: [0, 1, 3, 4, 2, 1], barre: { fret: 3, fromString: 1, toString: 5 }, difficulty: 3, tip: 'Même forme que Si mineur, une case plus haut.' },
   { id: 'Gm', symbol: 'Gm', label: 'Sol mineur (barré)', category: 'barre', frets: [3, 5, 5, 3, 3, 3], fingers: [1, 3, 4, 1, 1, 1], barre: { fret: 3, fromString: 0, toString: 5 }, difficulty: 3, tip: 'Forme de Mi mineur barrée en case 3.' },
+  { id: 'Bb', symbol: 'Bb', label: 'Si bémol majeur (barré)', category: 'barre', frets: [-1, 1, 3, 3, 3, 1], fingers: [0, 1, 3, 3, 3, 1], barre: { fret: 1, fromString: 1, toString: 5 }, difficulty: 3, tip: 'Barré de l’index case 1 depuis la 5e corde, annulaire couché sur les cordes 4, 3 et 2. En attendant, le power chord Bb5 garde la couleur rock.', simplerId: 'Bb5' },
 ];
 
 export function getChord(id: string): ChordShape | undefined {
