@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { db } from '../../data/db';
 import type { Song, SongPracticePrefs } from '../../data/types';
 import { suggestCapo, transposeChord } from '../../music/chords';
@@ -142,6 +142,7 @@ function Practice({ song, sections }: { song: Song; sections: import('../../data
         </div>
       </header>
       {song.nextStep && <p className="next-step"><strong>Objectif :</strong> {song.nextStep}</p>}
+      <p><Link to={`/morceaux/${song.id}/groupe`} className="btn">Jouer avec le groupe (batterie et basse)</Link></p>
 
       <section className="card">
         <MetronomeControl initialBpm={bpm} onBpmChange={setBpm} />

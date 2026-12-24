@@ -26,7 +26,7 @@ export function synthesizePluck(freq: number, sampleRate: number, seconds = 2, r
 
 const cache = new Map<string, AudioBuffer>();
 
-function bufferFor(ctx: AudioContext, midi: number): AudioBuffer {
+export function pluckBuffer(ctx: AudioContext, midi: number): AudioBuffer {
   const key = `${ctx.sampleRate}:${midi}`;
   let buf = cache.get(key);
   if (!buf) {
@@ -47,7 +47,7 @@ export function playNotes(midis: number[], spacing = 0.03, volume = 0.7): void {
   gain.connect(ctx.destination);
   midis.forEach((midi, i) => {
     const src = ctx.createBufferSource();
-    src.buffer = bufferFor(ctx, midi);
+    src.buffer = pluckBuffer(ctx, midi);
     src.connect(gain);
     src.start(start + i * spacing);
   });

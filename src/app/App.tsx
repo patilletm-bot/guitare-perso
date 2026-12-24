@@ -18,6 +18,7 @@ import { ImportPage } from '../features/morceaux/ImportPage';
 import { SongPage } from '../features/morceaux/SongPage';
 import { VersionPage } from '../features/morceaux/VersionPage';
 import { PracticePage } from '../features/morceaux/PracticePage';
+import { GroupePage } from '../features/groupe/GroupePage';
 import { PlaylistPage } from '../features/morceaux/PlaylistPage';
 import { AccordeurPage } from '../features/outils/AccordeurPage';
 import { MetronomePage } from '../features/outils/MetronomePage';
@@ -49,6 +50,7 @@ const router = createHashRouter([
       { path: 'morceaux/listes/:playlistId', element: <PlaylistPage /> },
       { path: 'morceaux/:songId', element: <SongPage /> },
       { path: 'morceaux/:songId/pratique', element: <PracticePage /> },
+      { path: 'morceaux/:songId/groupe', element: <GroupePage /> },
       { path: 'morceaux/:songId/versions/:versionId', element: <VersionPage /> },
       { path: 'outils', element: <OutilsPage /> },
       { path: 'outils/accords', element: <AccordsPage /> },
