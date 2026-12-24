@@ -13,7 +13,7 @@ export function rewriteChordLine(line: string, opts: ChordLineOptions): { text: 
   const simplified: string[] = [];
   let out = '';
   let debt = 0;
-  const re = /(\s+)|(\S+)/g;
+  const re = /(\s+)|(:?\|+:?|[^\s|]+)/g;
   for (const m of line.matchAll(re)) {
     if (m[1]) {
       const take = Math.min(debt, m[1].length - 1);

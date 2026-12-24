@@ -127,7 +127,8 @@ export function learningGuide(song: Song, sections: SongSection[], mastered: Rea
   }
   if (chords.some((c) => c.shape?.category === 'power'))
     chordLines.push('Power chords : seules 2 ou 3 cordes sonnent. Pose la pulpe de l’index contre les cordes aiguës pour les étouffer.');
-  steps.push({ title: 'Apprendre les accords', lines: chordLines });
+  // Tablature seule (riff, partition importée) : pas d'accord à apprendre.
+  if (chords.length) steps.push({ title: 'Apprendre les accords', lines: chordLines });
 
   const changes = hardestChanges(song, sections);
   if (changes.length)
@@ -142,7 +143,9 @@ export function learningGuide(song: Song, sections: SongSection[], mastered: Rea
   steps.push({
     title: 'Poser le rythme',
     lines: [
-      'D’abord une attaque vers le bas par temps, avec le métronome, en changeant d’accord pile sur le temps.',
+      chords.length
+        ? 'D’abord une attaque vers le bas par temps, avec le métronome, en changeant d’accord pile sur le temps.'
+        : 'D’abord le passage note par note, lentement, avec le métronome.',
       sections.some((s) => /rythme/i.test(s.name))
         ? 'Puis applique le rythme décrit dans la partie « Rythme et son » de la fiche.'
         : 'Puis ajoute les allers-retours du rythme du morceau en écoutant le disque.',

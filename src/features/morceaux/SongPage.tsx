@@ -7,9 +7,11 @@ import { TUNINGS, getTuning } from '../../music/tunings';
 import { downloadText } from '../../platform/files';
 import { BackLink } from '../../ui/BackLink';
 import { Cover } from '../../ui/Cover';
+import { DeleteButton } from '../../ui/DeleteButton';
 import { Difficulty } from '../../ui/Difficulty';
 import { Icon } from '../../ui/Icon';
 import { NotFound } from '../../ui/NotFound';
+import { NumberInput } from '../../ui/NumberInput';
 import { STATUS_LABELS } from './library';
 import { SongChords, SongGuide } from './SongChords';
 import { ScoreFiles } from '../partitions/ScoreFiles';
@@ -18,12 +20,17 @@ import { updateSettings } from '../../data/settings';
 
 type Draft = Pick<Song, 'title' | 'artist' | 'key' | 'capo' | 'tuning' | 'originalTempo' | 'workTempo' | 'difficulty' | 'status' | 'progress' | 'notes' | 'nextStep'>;
 
-function NumberField({ id, label, value, onChange, min, max }: { id: string; label: string; value: number | null; onChange: (v: number | null) => void; min: number; max: number }) {
+/** Champs modifiables de la fiche. Le reste (favori, accords, pratique) change ailleurs et ne doit pas être réécrit. */
+function draftOf(s: Song): Draft {
+  const { title, artist, key, capo, tuning, originalTempo, workTempo, difficulty, status, progress, notes, nextStep } = s;
+  return { title, artist, key, capo, tuning, originalTempo, workTempo, difficulty, status, progress, notes, nextStep };
+}
+
+function NumberField({ id, label, ...rest }: { id: string; label: string; value: number | null; onChange: (v: number | null) => void; min: number; max: number }) {
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      <input id={id} type="number" inputMode="numeric" min={min} max={max} value={value ?? ''}
-        onChange={(e) => onChange(e.target.value === '' ? null : Math.max(min, Math.min(max, Math.round(Number(e.target.value)))))} />
+      <NumberInput id={id} nullable {...rest} />
     </div>
   );
 }
@@ -31,7 +38,7 @@ function NumberField({ id, label, value, onChange, min, max }: { id: string; lab
 export function SongPage() {
   const { songId = '' } = useParams();
   const navigate = useNavigate();
-  const song = useLiveQuery(() => db.songs.get(songId), [songId]);
+  const song = useLiveQuery(() => db.songs.get(songId).then((x) => x ?? null), [songId]);
   const versions = useLiveQuery(() => db.songVersions.where('songId').equals(songId).toArray(), [songId]) ?? [];
   const playlists = useLiveQuery(() => db.playlists.toArray(), []) ?? [];
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -39,13 +46,13 @@ export function SongPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
-    if (song && !draft) setDraft(song);
+    if (song && !draft) setDraft(draftOf(song));
   }, [song, draft]);
 
   if (song === undefined && draft === null) return <p className="muted">Chargement…</p>;
   if (!song) return <NotFound back="/morceaux" />;
   const active = versions.find((v) => v.active) ?? versions[0];
-  const d = draft ?? song;
+  const d = draft ?? draftOf(song);
   const set = (patch: Partial<Draft>) => { setDraft({ ...d, ...patch }); setSaved(false); };
 
   async function save() {
@@ -115,7 +122,7 @@ export function SongPage() {
                 <div className="stack">
                   <Link to={`/morceaux/${song.id}/versions/${v.id}`} className="btn small">Corriger</Link>
                   {!v.active && <button type="button" className="btn small" onClick={() => setActiveVersion(db, song.id, v.id)}>Utiliser</button>}
-                  {versions.length > 1 && <button type="button" className="btn small danger" onClick={() => deleteVersion(db, v.id)}>Supprimer</button>}
+                  {versions.length > 1 && <DeleteButton label={`la version ${v.label}`} onDelete={() => deleteVersion(db, v.id)} />}
                 </div>
               </li>
             );

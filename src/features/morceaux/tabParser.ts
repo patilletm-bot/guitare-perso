@@ -65,12 +65,15 @@ const PARASITE_PATTERNS: RegExp[] = [
 ];
 
 const SECTION_RE = /^\s*\[([^\]]{1,40})\]\s*$|^\s*((?:intro|outro|verse|couplet|chorus|refrain|pre-?chorus|pré-?refrain|bridge|pont|solo|interlude|riff|ending|fin|coda)(?:\s*\d+)?)\s*:?\s*$/i;
-const TAB_LINE_RE = /^\s*[eBGDAEbgda]\s*[|:]?[-0-9hpbrxsHPBRX/\\~|().*^\s]*$/;
+// Toutes les cordes, y compris hors accordage standard (C et F en drop C, Eb, D#…).
+const TAB_LINE_RE = /^\s*[A-Ga-g][#b♯♭]?\s*[|:]?[-0-9hpbrxstvmoHPBRXSTVMO/\\~|()<>[\]=+.*^\s]*$/;
 const NON_CHORD_TOKENS = /^(\||\|\||x\d+|\(x\d+\)|\d+x|N\.?C\.?|-+|\/|\.{1,3}|%|:\|\||\|\|:)$/i;
 const CHORDPRO_RE = /\[([^\]\s]{1,12})\]/g;
 
 function detectMeta(line: string): Partial<DetectedMeta> | null {
   const capo = /^\s*capo\s*:?\s*(?:on\s+)?(\d{1,2})|^\s*capo\s*:?\s*(?:sur\s+(?:la\s+)?)?(\d{1,2})|^\s*capo\s*:?\s*(no capo|none|aucun|sans)/i.exec(line);
+  // Au-delà de la case 12, ce n'est pas un capodastre plausible : la ligne reste dans le texte.
+  if (capo && Number(capo[1] ?? capo[2] ?? 0) > 12) return null;
   if (capo) return { capo: capo[3] ? 0 : Number(capo[1] ?? capo[2]) };
   const tuning = /^\s*(tuning|accordage)\s*:\s*(.+)$/i.exec(line);
   if (tuning) {
@@ -87,7 +90,8 @@ function detectMeta(line: string): Partial<DetectedMeta> | null {
 }
 
 function tokens(line: string): string[] {
-  return line.trim().split(/\s+/).filter(Boolean);
+  // Les barres de mesure collées aux accords (« |Am |F| ») sont détachées.
+  return line.replace(/:?\|+:?/g, ' $& ').trim().split(/\s+/).filter(Boolean);
 }
 
 /** Proportion de mots qui sont des accords (les barres de mesure et répétitions ne comptent pas). */

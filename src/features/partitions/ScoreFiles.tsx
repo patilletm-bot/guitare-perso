@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../../data/db';
+import { DeleteButton } from '../../ui/DeleteButton';
 import { Icon } from '../../ui/Icon';
 import { FORMAT_LABELS, SCORE_ACCEPT, ScoreFileError, addScoreFile, checkScoreFile, deleteScoreFile } from './scores';
 import { readScoreMeta } from './scoreMeta';
@@ -40,7 +41,7 @@ export function ScoreFiles({ songId }: { songId: string }) {
             </div>
             <div className="stack">
               <Link to={`/morceaux/${songId}/partitions/${f.id}`} className="btn small">Ouvrir</Link>
-              <button type="button" className="btn small danger" onClick={() => deleteScoreFile(db, f.id)}>Supprimer</button>
+              <DeleteButton label={`la partition ${f.name}`} onDelete={() => deleteScoreFile(db, f.id)} />
             </div>
           </li>
         ))}

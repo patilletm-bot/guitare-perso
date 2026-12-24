@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { createHashRouter, RouterProvider } from 'react-router-dom';
 import { Layout } from './Layout';
+import { ErrorPage } from './ErrorPage';
 import { AujourdhuiPage } from '../features/aujourdhui/AujourdhuiPage';
 import { ParcoursPage } from '../features/parcours/ParcoursPage';
 import { ExercicesPage } from '../features/exercices/ExercicesPage';
@@ -39,6 +40,7 @@ const router = createHashRouter([
   {
     path: '/',
     element: <Layout />,
+    errorElement: <ErrorPage />,
     children: [
       { index: true, element: <AujourdhuiPage /> },
       { path: 'parcours', element: <ParcoursPage /> },

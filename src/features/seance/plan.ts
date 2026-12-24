@@ -2,9 +2,9 @@ import type { GuitareDb } from '../../data/db';
 import type { ExerciseProgress, PracticeSession, SessionStep, Song } from '../../data/types';
 import { newId } from '../../data/ids';
 import { DEFAULT_SETTINGS } from '../../data/settings';
-import { getExercise } from '../../content/exercises';
+import { EXERCISES, getExercise } from '../../content/exercises';
 import type { Routine } from '../../content/routines';
-import { recordPractice, suggestExercises } from '../exercices/progress';
+import { WARMUP_ID, recordPractice, suggestExercises } from '../exercices/progress';
 import { WHATS_UP_ID } from '../../content/whatsUp';
 
 /** Étape d'une séance guidée : un exercice ou un morceau, avec sa durée prévue. */
@@ -63,8 +63,15 @@ export function pickSong(songs: readonly Song[], lastSongId: string | null): Son
 export function dailyPlan(minutes: DailyDuration, ctx: { progress: readonly ExerciseProgress[]; songs: readonly Song[]; lastSongId: string | null; now: Date }): SessionPlan {
   const layout = LAYOUT[minutes];
   const song = pickSong(ctx.songs, ctx.lastSongId);
-  const picks = suggestExercises(ctx.progress, ctx.now, layout.exercises.length + 1);
-  const steps: PlanStep[] = [{ kind: 'exercice', refId: 'mobilite', label: getExercise('mobilite')!.title, minutes: layout.warmup, focus: 'Réveiller les mains' }];
+  const wanted = layout.exercises.length + 1;
+  const picks = suggestExercises(ctx.progress, ctx.now, wanted);
+  if (picks.length < wanted) {
+    // Tout a déjà été essayé et peu d'exercices sont à revoir : on complète avec les moins récemment travaillés.
+    const last = (id: string) => ctx.progress.find((p) => p.exerciseId === id)?.lastPracticedAt ?? '';
+    const rest = EXERCISES.filter((e) => e.id !== WARMUP_ID && !picks.includes(e)).sort((a, b) => last(a.id).localeCompare(last(b.id)));
+    picks.push(...rest.slice(0, wanted - picks.length));
+  }
+  const steps: PlanStep[] = [{ kind: 'exercice', refId: WARMUP_ID, label: getExercise(WARMUP_ID)!.title, minutes: layout.warmup, focus: 'Réveiller les mains' }];
   layout.exercises.forEach((m, i) => {
     const e = picks[i]!;
     const p = ctx.progress.find((x) => x.exerciseId === e.id);

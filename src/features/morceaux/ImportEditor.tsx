@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { SongVersion } from '../../data/types';
 import { ACTION_LABELS, REVERT_LABELS, changeKey, parseTab, type ChangeAction } from './tabParser';
 import { SongLines } from './SongLines';
+import { readFileAsText } from '../../platform/files';
 import { getTuning } from '../../music/tunings';
 
 export interface EditorState {
@@ -47,7 +48,7 @@ export function ImportEditor({ state, onChange }: Props) {
               e.target.value = '';
               if (!f) return;
               if (f.size > 512 * 1024) { setFileError('Fichier trop gros pour une tablature texte (plus de 512 Ko).'); return; }
-              const text = await f.text();
+              const text = await readFileAsText(f);
               if (/\u0000/.test(text)) { setFileError('Ce fichier n’est pas du texte (un fichier Guitar Pro, par exemple). Ouvre-le dans son appli et copie la tablature en texte.'); return; }
               setFileError('');
               set({ rawText: text.replace(/\r\n/g, '\n'), source: state.source || f.name });

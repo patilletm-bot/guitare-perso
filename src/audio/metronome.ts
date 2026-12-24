@@ -16,6 +16,7 @@ export class Metronome {
   private worker: Worker | null = null;
   private fallback: ReturnType<typeof setInterval> | null = null;
   private listeners = new Set<(tick: Tick) => void>();
+  private timers = new Set<ReturnType<typeof setTimeout>>();
   running = false;
 
   constructor(settings: MetronomeSettings) {
@@ -64,6 +65,8 @@ export class Metronome {
     this.worker = null;
     if (this.fallback) clearInterval(this.fallback);
     this.fallback = null;
+    this.timers.forEach(clearTimeout);
+    this.timers.clear();
   }
 
   private pump(): void {
@@ -73,7 +76,11 @@ export class Metronome {
     for (const tick of ticks) {
       this.click(ctx, tick);
       const delay = Math.max(0, (tick.time - ctx.currentTime) * 1000);
-      setTimeout(() => this.listeners.forEach((fn) => fn(tick)), delay);
+      const t = setTimeout(() => {
+        this.timers.delete(t);
+        this.listeners.forEach((fn) => fn(tick));
+      }, delay);
+      this.timers.add(t);
       this.nextIndex = tick.index + 1;
     }
   }

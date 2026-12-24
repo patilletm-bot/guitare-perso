@@ -50,15 +50,19 @@ export function captureShare(loc: Location, storage: Storage, history: History):
   return true;
 }
 
-export function takeShare(storage: Storage): SharedText | null {
+/** Lit le partage sans l'effacer : il survit à un rechargement tant que le texte n'est pas enregistré (voir clearShare). */
+export function peekShare(storage: Storage): SharedText | null {
   const raw = storage.getItem(SHARE_KEY);
   if (!raw) return null;
-  storage.removeItem(SHARE_KEY);
   try {
     return JSON.parse(raw) as SharedText;
   } catch {
     return null;
   }
+}
+
+export function clearShare(storage: Storage): void {
+  storage.removeItem(SHARE_KEY);
 }
 
 function norm(s: string): string {

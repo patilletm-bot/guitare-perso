@@ -4,7 +4,7 @@ import { db } from '../../data/db';
 import { Cover } from '../../ui/Cover';
 import { Difficulty } from '../../ui/Difficulty';
 import { Icon } from '../../ui/Icon';
-import { toggleChordFlag } from '../accords/chordProgress';
+import { setSymbolMastered } from '../accords/chordProgress';
 import { masteredSymbols } from './library';
 import { libraryChords, readiness } from './ready';
 
@@ -16,7 +16,6 @@ export function PretsPage() {
   const progress = useLiveQuery(() => db.chordProgress.toArray(), []);
   if (!songs || !progress) return <p className="muted">Chargement…</p>;
   const mastered = masteredSymbols(progress);
-  const masteredIds = new Set(progress.filter((p) => p.mastered).map((p) => p.chordId));
   const r = readiness(songs, mastered);
   const chords = libraryChords(songs);
 
@@ -29,9 +28,9 @@ export function PretsPage() {
         <h3 id="mes-accords">Mes accords ({mastered.size})</h3>
         <div className="chips" role="group" aria-label="Accords maîtrisés">
           {chords.map((c) => (
-            <button key={c.chordId} type="button" className={`chip${masteredIds.has(c.chordId) ? ' on' : ''}`} aria-pressed={masteredIds.has(c.chordId)}
-              onClick={() => toggleChordFlag(db, c.chordId, 'mastered')}>
-              {masteredIds.has(c.chordId) && <Icon name="check" size={16} />} {c.symbol}
+            <button key={c.chordId} type="button" className={`chip${mastered.has(c.symbol) ? ' on' : ''}`} aria-pressed={mastered.has(c.symbol)}
+              onClick={() => setSymbolMastered(db, c.symbol, c.chordId, !mastered.has(c.symbol))}>
+              {mastered.has(c.symbol) && <Icon name="check" size={16} />} {c.symbol}
             </button>
           ))}
         </div>

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { CHORDS } from '../../content/chords';
 import { Icon, type IconName } from '../../ui/Icon';
 import type { Tone } from '../../ui/tones';
 
@@ -6,7 +7,7 @@ const TOOLS: { to: string; title: string; text: string; icon: IconName; tone: To
   { to: '/outils/diagnostic', title: 'Vérifier mon jeu', text: 'Le micro écoute corde par corde, dit ce qui sonne mal et comment corriger.', icon: 'mic', tone: 'fiesta', wide: true },
   { to: '/outils/accordeur', title: 'Accordeur', text: 'Au micro, en direct', icon: 'tuner', tone: 'surf' },
   { to: '/outils/metronome', title: 'Métronome', text: 'Tap tempo et subdivisions', icon: 'metronome', tone: 'butter' },
-  { to: '/outils/accords', title: 'Accords', text: '51 schémas et doigtés', icon: 'chord', tone: 'daphne' },
+  { to: '/outils/accords', title: 'Accords', text: `${CHORDS.length} schémas et doigtés`, icon: 'chord', tone: 'daphne' },
   { to: '/outils/gammes', title: 'Gammes', text: 'Sur tout le manche', icon: 'fretboard', tone: 'shell' },
   { to: '/outils/minuteur', title: 'Minuteur', text: 'Chrono de séance libre', icon: 'timer', tone: 'cream' },
   { to: '/outils/transposeur', title: 'Transposeur', text: 'Tonalité et capodastre', icon: 'swap', tone: 'surf' },

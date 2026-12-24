@@ -13,6 +13,7 @@ import {
 import type { ExportFile } from '../../data/schemas';
 import type { TextScale, TuningId } from '../../data/types';
 import { TUNINGS } from '../../music/tunings';
+import { NumberInput } from '../../ui/NumberInput';
 import { downloadText } from '../../platform/files';
 import { getPersistState, requestPersist, type PersistState } from '../../platform/storage';
 
@@ -25,6 +26,7 @@ const TEXT_SCALES: { value: TextScale; label: string }[] = [
 const TABLE_LABELS: Record<string, string> = {
   songs: 'morceaux',
   songVersions: 'versions de tablature',
+  scoreFiles: 'partitions Guitar Pro',
   playlists: 'playlists',
   sessions: 'séances',
   exerciseProgress: 'exercices suivis',
@@ -48,8 +50,7 @@ function NumberSetting({ label, value, min, max, step, onChange, unit }: {
       <label htmlFor={id}>{label}</label>
       <div className="stepper">
         <button type="button" className="btn" aria-label={`${label} : diminuer`} onClick={() => onChange(clamp(value - step))}>−</button>
-        <input id={id} type="number" inputMode="numeric" min={min} max={max} step={step} value={value}
-          onChange={(e) => { const v = Number(e.target.value); if (Number.isFinite(v)) onChange(clamp(Math.round(v))); }} />
+        <NumberInput id={id} min={min} max={max} step={step} value={value} onChange={(v) => { if (v !== null) onChange(v); }} />
         <span className="unit">{unit}</span>
         <button type="button" className="btn" aria-label={`${label} : augmenter`} onClick={() => onChange(clamp(value + step))}>+</button>
       </div>
@@ -131,7 +132,7 @@ export function ReglagesPage() {
           <select id="tuning" value={settings.preferredTuning} onChange={(e) => updateSettings(db, { preferredTuning: e.target.value as TuningId })}>
             {TUNINGS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
           </select>
-          <span className="muted block small">Utilisé par l’explorateur de gammes, puis par l’accordeur.</span>
+          <span className="muted block small">Utilisé par l’accordeur, les gammes et les vérifications au micro.</span>
         </div>
       </section>
 

@@ -15,7 +15,7 @@ export interface WeekSummary {
 
 export function summarizeWeek(sessions: readonly PracticeSession[], now = new Date()): WeekSummary {
   const start = startOfWeek(now).getTime();
-  const end = start + 7 * 24 * 3600 * 1000;
+  const end = addDays(new Date(start), 7).getTime();
   let seconds = 0;
   let count = 0;
   for (const s of sessions) {

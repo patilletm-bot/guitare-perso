@@ -14,7 +14,7 @@ import { STYLE_LABELS, beatsPerBar, buildGrid, chordAt, meterOf, stepsPerBar, su
 
 export function GrillePage() {
   const { songId = '' } = useParams();
-  const song = useLiveQuery(() => db.songs.get(songId), [songId]);
+  const song = useLiveQuery(() => db.songs.get(songId).then((x) => x ?? null), [songId]);
   const version = useLiveQuery(async () => {
     const all = await db.songVersions.where('songId').equals(songId).toArray();
     return all.find((v) => v.active) ?? all[0] ?? null;

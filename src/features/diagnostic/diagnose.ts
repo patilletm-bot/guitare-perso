@@ -138,7 +138,7 @@ export function diagnose(shape: CheckedShape, outcomes: readonly StringOutcome[]
             ? `On entend ${midiName(o.heardMidi!)}, soit la case ${heardFret} de la corde ${n} au lieu de la case ${fret}.`
             : 'La note entendue ne correspond pas à la case prévue.',
           fix: 'Compare ta main au schéma : compte les cases depuis le sillet et vérifie la corde de chaque doigt.',
-          mini: { title: 'Placement lent', steps: ['Pose les doigts un par un en regardant le schéma.', 'Joue la corde fautive seule et compare avec la note de référence.', 'Repose l’accord d’un seul geste : 5 fois.'] },
+          mini: { title: 'Placement lent', steps: ['Pose les doigts un par un en regardant le schéma.', 'Joue la corde fautive seule et vérifie la note avec l’accordeur.', 'Repose l’accord d’un seul geste : 5 fois.'] },
         }, n);
       } else if (o.cents !== null && o.cents > 0) {
         add({
