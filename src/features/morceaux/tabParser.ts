@@ -75,6 +75,7 @@ function detectMeta(line: string): Partial<DetectedMeta> | null {
   const tuning = /^\s*(tuning|accordage)\s*:\s*(.+)$/i.exec(line);
   if (tuning) {
     const t = tuning[2]!.toLowerCase();
+    if (/drop\s*c(?![#♯])/.test(t)) return { tuning: 'drop-c' };
     if (/drop\s*d/.test(t)) return { tuning: 'drop-d' };
     if (/half|1\/2|demi|eb|e♭|d#/.test(t)) return { tuning: 'demi-ton-bas' };
     if (/standard|e a d g b e/.test(t)) return { tuning: 'standard' };

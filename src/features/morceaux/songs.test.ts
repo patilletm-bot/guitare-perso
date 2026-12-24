@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { ROCK_PACK } from '../../content/rockPack';
+import { ROCK_PACK_2 } from '../../content/rockPack2';
+const ALL_PACK = [...ROCK_PACK, ...ROCK_PACK_2];
 import { chordForSymbol } from '../../content/chords';
 import { createDb, type GuitareDb } from '../../data/db';
 import { WHATS_UP_ID, WHATS_UP_RAW } from '../../content/whatsUp';
@@ -38,13 +40,13 @@ describe('« What’s Up » préchargé', () => {
     const db = fresh();
     await ensureSeed(db);
     await ensureSeed(db);
-    expect(await db.songs.count()).toBe(1 + ROCK_PACK.length);
+    expect(await db.songs.count()).toBe(1 + ALL_PACK.length);
     await deleteSong(db, WHATS_UP_ID);
     await deleteSong(db, ROCK_PACK[0]!.song.id);
     await ensureSeed(db);
-    expect(await db.songs.count()).toBe(ROCK_PACK.length - 1);
+    expect(await db.songs.count()).toBe(ALL_PACK.length - 1);
     expect(await db.songs.get(WHATS_UP_ID)).toBeUndefined();
-    expect(await db.songVersions.count()).toBe(ROCK_PACK.length - 1);
+    expect(await db.songVersions.count()).toBe(ALL_PACK.length - 1);
   });
 });
 
@@ -53,10 +55,26 @@ describe('pack de morceaux rock', () => {
     const db = fresh();
     await db.meta.put({ key: 'seed:whats-up', value: '2026-12-21T10:00:00.000Z' });
     await ensureSeed(db);
-    expect(await db.songs.count()).toBe(ROCK_PACK.length);
+    expect(await db.songs.count()).toBe(ALL_PACK.length);
   });
 
-  it.each(ROCK_PACK.map((p) => [p.song.title, p] as const))('%s : grille lisible et accords connus', (_t, p) => {
+  it('deuxième pack ajouté aux bases qui avaient déjà le premier', async () => {
+    const db = fresh();
+    await db.meta.bulkPut([
+      { key: 'seed:whats-up', value: '2026-12-21T10:00:00.000Z' },
+      { key: 'seed:rock-1', value: '2026-12-24T10:00:00.000Z' },
+    ]);
+    await ensureSeed(db);
+    expect(await db.songs.count()).toBe(ROCK_PACK_2.length);
+    expect((await db.songs.get('precharge-toxicity'))!.tuning).toBe('drop-c');
+  });
+
+  it('identifiants uniques, titres uniques', () => {
+    expect(new Set(ALL_PACK.map((p) => p.song.id)).size).toBe(ALL_PACK.length);
+    expect(new Set(ALL_PACK.map((p) => p.versionId)).size).toBe(ALL_PACK.length);
+  });
+
+  it.each(ALL_PACK.map((p) => [p.song.title, p] as const))('%s : grille lisible et accords connus', (_t, p) => {
     const parsed = parseTab(p.raw);
     expect(parsed.changes.filter((c) => c.action === 'ambigu-paroles')).toEqual([]);
     expect(new Set(p.song.chords)).toEqual(new Set(parsed.chords));

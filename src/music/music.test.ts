@@ -22,6 +22,8 @@ describe('notes', () => {
   it('les accordages ont les bonnes cordes', () => {
     expect(STANDARD.strings.map((m) => noteName(m % 12))).toEqual(['E', 'A', 'D', 'G', 'B', 'E']);
     expect(TUNINGS.find((t) => t.id === 'drop-d')!.strings[0]).toBe(38);
+    // Drop C : tout un ton plus bas que le drop D (Do Sol Do Fa La Ré).
+    expect(TUNINGS.find((t) => t.id === 'drop-c')!.strings.map((m, i) => TUNINGS[1]!.strings[i]! - m)).toEqual([2, 2, 2, 2, 2, 2]);
     expect(TUNINGS.find((t) => t.id === 'demi-ton-bas')!.strings.map((m, i) => STANDARD.strings[i]! - m)).toEqual([1, 1, 1, 1, 1, 1]);
   });
 });

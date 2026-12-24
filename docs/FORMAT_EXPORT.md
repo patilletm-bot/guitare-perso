@@ -25,7 +25,7 @@ La source de vérité du format est `src/data/schemas.ts` (validation) et `src/d
 
 | Table | Clé | Contenu |
 | --- | --- | --- |
-| `settings` | `id` = `"settings"` (0 ou 1 ligne) | `textScale` (1, 1.15, 1.3), `weeklyGoalMinutes`, `weeklyGoalSessions`, `leftHanded`, `preferredTuning` (`standard`, `drop-d`, `demi-ton-bas`), `calibration` (`{ at, inputLevelDb, noiseFloorDb }` ou `null`), `lastSongId`, `lastExerciseId`, `lastExportAt` |
+| `settings` | `id` = `"settings"` (0 ou 1 ligne) | `textScale` (1, 1.15, 1.3), `weeklyGoalMinutes`, `weeklyGoalSessions`, `leftHanded`, `preferredTuning` (`standard`, `drop-d`, `demi-ton-bas`, `drop-c`), `calibration` (`{ at, inputLevelDb, noiseFloorDb }` ou `null`), `lastSongId`, `lastExerciseId`, `lastExportAt` |
 | `songs` | `id` | `title`, `artist`, `key`, `capo` (0-12), `tuning`, `originalTempo`, `workTempo`, `difficulty` (1-5), `status` (`a-apprendre`, `en-cours`, `maitrise`), `progress` (0-100), `notes`, `nextStep`, `favorite`, `tags[]`, `chords[]`, `origin` (`precharge`, `importe`, `saisi`), `practice` (`transpose` -11 à 11, `simplify`, `scrollSpeed` en px/s), `createdAt`, `updatedAt` |
 | `songVersions` | `id` | `songId`, `label`, `source`, `importedAt`, `rawText` (texte collé, intact), `sections[]` (`name`, `lines[]` de type `chords`, `lyrics`, `tab`, `text`, `empty`), `cleanupLog[]` (chaque transformation du nettoyage, annulable), `personalCorrections`, `reliability` (1-5 ou `null`), `active` |
 | `playlists` | `id` | `name`, `kind` (`playlist`, `setlist`), `songIds[]` ordonnés, `createdAt` |

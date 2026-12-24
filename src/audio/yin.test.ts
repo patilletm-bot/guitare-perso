@@ -74,6 +74,8 @@ describe('accordeur', () => {
   it('juste à ±5 cents ; drop D et demi-ton plus bas', () => {
     expect(readTuner(midiToFrequency(64) * 2 ** (4 / 1200), STANDARD, null).verdict).toBe('juste');
     expect(nearestString(midiToFrequency(38), getTuning('drop-d')).stringIndex).toBe(0);
+    expect(nearestString(midiToFrequency(36), getTuning('drop-c')).stringIndex).toBe(0);
+    expect(readTuner(midiToFrequency(36), getTuning('drop-c'), null).verdict).toBe('juste');
     expect(readTuner(midiToFrequency(63), getTuning('demi-ton-bas'), null).verdict).toBe('juste');
   });
   it('propose des causes ordonnées quand le signal est mauvais', () => {

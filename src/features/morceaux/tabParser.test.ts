@@ -24,6 +24,11 @@ function expectNoSilentLoss(raw: string) {
 }
 
 describe('analyse de tablature', () => {
+  it('reconnaît les accordages drop C, drop D et demi-ton', () => {
+    expect(parseTab('Tuning: Drop C\n[Verse]\nC5 D5').meta.tuning).toBe('drop-c');
+    expect(parseTab('Accordage : drop D\n[Verse]\nD5 A5').meta.tuning).toBe('drop-d');
+    expect(parseTab('Tuning: Drop C#\n[Verse]\nC5 D5').meta.tuning).not.toBe('drop-c');
+  });
   it('format type Ultimate Guitar : sections, accords, métadonnées, parasites', () => {
     const r = parseTab(UG_STYLE);
     expect(r.sections.map((s) => s.name)).toEqual(['', 'Intro', 'Verse 1', 'Chorus', 'Solo']);

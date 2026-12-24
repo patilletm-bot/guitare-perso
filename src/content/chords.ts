@@ -78,6 +78,10 @@ export const CHORDS: readonly ChordShape[] = [
   { id: 'Bb5', symbol: 'Bb5', label: 'Power chord de Si bémol', category: 'power', frets: [-1, 1, 3, 3, -1, -1], fingers: [0, 1, 3, 4, 0, 0], difficulty: 2, tip: 'Forme mobile sur la 5e corde, case 1 : utile dans Smoke on the Water.' },
   { id: 'Db5', symbol: 'Db5', label: 'Power chord de Ré bémol', category: 'power', frets: [-1, 4, 6, 6, -1, -1], fingers: [0, 1, 3, 4, 0, 0], difficulty: 2, tip: 'Forme mobile sur la 5e corde, case 4.' },
   { id: 'Ab5', symbol: 'Ab5', label: 'Power chord de La bémol', category: 'power', frets: [4, 6, 6, -1, -1, -1], fingers: [1, 3, 4, 0, 0, 0], difficulty: 2, tip: 'Forme mobile sur la 6e corde, case 4.' },
+  { id: 'G#5', symbol: 'G#5', label: 'Power chord de Sol dièse', category: 'power', frets: [4, 6, 6, -1, -1, -1], fingers: [1, 3, 4, 0, 0, 0], difficulty: 2, tip: 'Même forme que Ab5 (même son), case 4 sur la 6e corde.' },
+  { id: 'F#5', symbol: 'F#5', label: 'Power chord de Fa dièse', category: 'power', frets: [2, 4, 4, -1, -1, -1], fingers: [1, 3, 4, 0, 0, 0], difficulty: 2, tip: 'Forme mobile sur la 6e corde, case 2.' },
+  { id: 'Eb5', symbol: 'Eb5', label: 'Power chord de Mi bémol', category: 'power', frets: [-1, 6, 8, 8, -1, -1], fingers: [0, 1, 3, 4, 0, 0], difficulty: 2, tip: 'Forme mobile sur la 5e corde, case 6.' },
+  { id: 'D#5', symbol: 'D#5', label: 'Power chord de Ré dièse', category: 'power', frets: [-1, 6, 8, 8, -1, -1], fingers: [0, 1, 3, 4, 0, 0], difficulty: 2, tip: 'Même forme que Eb5 (même son), case 6 sur la 5e corde.' },
 
   // Barrés
   { id: 'F-petit', symbol: 'F', label: 'Fa majeur (petit barré)', category: 'barre', frets: [-1, -1, 3, 2, 1, 1], fingers: [0, 0, 3, 2, 1, 1], barre: { fret: 1, fromString: 4, toString: 5 }, difficulty: 2, tip: 'L’index couche les 2 cordes aiguës : une étape avant le grand barré.', simplerId: 'Fmaj7', variantIds: ['F'] },

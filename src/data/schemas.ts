@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 const isoDate = z.iso.datetime({ offset: true });
 const rating = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]);
-const tuning = z.enum(['standard', 'drop-d', 'demi-ton-bas']);
+const tuning = z.enum(['standard', 'drop-d', 'demi-ton-bas', 'drop-c']);
 
 export const settingsSchema = z.strictObject({
   id: z.literal('settings'),

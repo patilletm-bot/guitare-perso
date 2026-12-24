@@ -7,9 +7,10 @@ import { getTuning } from '../../music/tunings';
 import { parseTab, revertedKeys, sectionChords } from './tabParser';
 import { rewriteChordLine } from './chordLine';
 import type { CleanupChange } from '../../data/types';
+import { ROCK_PACK, ROCK_PACK_SEED_KEY, packSongToSong, type PackSong } from '../../content/rockPack';
+import { ROCK_PACK_2, ROCK_PACK_2_SEED_KEY } from '../../content/rockPack2';
 
 export const SEED_KEY = 'seed:whats-up';
-import { ROCK_PACK, ROCK_PACK_SEED_KEY, packSongToSong } from '../../content/rockPack';
 
 /** Précharge « What's Up » une seule fois : s'il est supprimé ensuite, il ne revient pas. */
 export async function ensureSeed(db: GuitareDb, now = new Date()): Promise<void> {
@@ -40,11 +41,20 @@ export async function ensureSeed(db: GuitareDb, now = new Date()): Promise<void>
  * Pack de morceaux rock : ajouté une seule fois, y compris dans une base déjà existante.
  * Un morceau supprimé par l'utilisateur ne revient pas (le pack est marqué comme posé).
  */
+export const SONG_PACKS: readonly { key: string; songs: readonly PackSong[] }[] = [
+  { key: ROCK_PACK_SEED_KEY, songs: ROCK_PACK },
+  { key: ROCK_PACK_2_SEED_KEY, songs: ROCK_PACK_2 },
+];
+
 export async function seedRockPack(db: GuitareDb, now = new Date()): Promise<void> {
+  for (const pack of SONG_PACKS) await seedPack(db, pack.key, pack.songs, now);
+}
+
+async function seedPack(db: GuitareDb, key: string, songs: readonly PackSong[], now: Date): Promise<void> {
   await db.transaction('rw', db.meta, db.songs, db.songVersions, async () => {
-    if (await db.meta.get(ROCK_PACK_SEED_KEY)) return;
+    if (await db.meta.get(key)) return;
     const at = now.toISOString();
-    for (const p of ROCK_PACK) {
+    for (const p of songs) {
       if (await db.songs.get(p.song.id)) continue;
       const parsed = parseTab(p.raw);
       await db.songs.put(packSongToSong(p, at));
@@ -62,7 +72,7 @@ export async function seedRockPack(db: GuitareDb, now = new Date()): Promise<voi
         active: true,
       });
     }
-    await db.meta.put({ key: ROCK_PACK_SEED_KEY, value: at });
+    await db.meta.put({ key, value: at });
   });
 }
 

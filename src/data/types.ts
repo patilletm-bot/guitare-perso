@@ -5,7 +5,7 @@
  */
 
 export type TextScale = 1 | 1.15 | 1.3;
-export type TuningId = 'standard' | 'drop-d' | 'demi-ton-bas';
+export type TuningId = 'standard' | 'drop-d' | 'demi-ton-bas' | 'drop-c';
 
 /** Étalonnage du micro (étape 5) : sert à régler les seuils de détection d'attaque. */
 export interface Calibration {
