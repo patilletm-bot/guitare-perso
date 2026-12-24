@@ -28,3 +28,20 @@ test('groupe : ballade en 6/8 proposée pour un morceau ternaire, choix d’une 
   await page.getByLabel('Partie').selectOption({ label: 'Refrain (8 mesures)' });
   await expect(page.locator('.grid-part h4')).toHaveText(['Refrain']);
 });
+
+test('rythme animé : la case de grattage avance en mesure et le changement d’accord est annoncé', async ({ page }) => {
+  await page.goto('/#/morceaux/precharge-zombie/groupe');
+  const lane = page.getByRole('list', { name: 'Rythme de grattage' });
+  await expect(lane.getByRole('listitem')).toHaveCount(8);
+  await page.getByRole('button', { name: 'Jouer avec le groupe' }).click();
+  await expect(page.getByLabel('Accord en cours')).toHaveText('Em', { timeout: 5000 });
+  await expect(lane.locator('li[aria-current="true"]')).toHaveCount(1);
+  const seen = new Set<string>();
+  for (let i = 0; i < 12; i++) {
+    seen.add((await lane.locator('li[aria-current="true"] .strum-count').textContent()) ?? '');
+    await page.waitForTimeout(120);
+  }
+  expect(seen.size).toBeGreaterThan(2);
+  await expect(page.locator('.beats-left')).toHaveText(/^[1-4]$/);
+  await page.getByRole('button', { name: 'Arrêter' }).click();
+});

@@ -9,6 +9,7 @@ import { useWakeLock } from '../../platform/wakeLock';
 import { BackLink } from '../../ui/BackLink';
 import { Icon } from '../../ui/Icon';
 import { NotFound } from '../../ui/NotFound';
+import { StrumLane } from './StrumLane';
 import { STYLE_LABELS, beatsPerBar, buildGrid, chordAt, meterOf, stepsPerBar, suggestFeel, type Style } from './grid';
 
 export function GroupePage() {
@@ -69,6 +70,20 @@ function Groupe({ song, sections }: { song: Song; sections: SongSection[] }) {
 
   const beat = pos ? Math.floor((pos.step * beats) / perBar) : 0;
   const current = pos && pos.bar >= 0 ? chordAt(bars[pos.bar]!, beat, beats) : bars[0]!.chords[0]!;
+  /** Temps restants avant le prochain changement d'accord (pendant le jeu). */
+  const beatsToNext = (() => {
+    if (!pos || pos.bar < 0) return null;
+    let n = 0;
+    for (let b = pos.bar; b < pos.bar + bars.length + 1; b++) {
+      const bar = bars[b % bars.length]!;
+      for (let t = b === pos.bar ? beat + 1 : 0; t < beats; t++) {
+        n += 1;
+        if (chordAt(bar, t, beats) !== current) return n;
+      }
+      if (b + 1 >= bars.length && !loop) return null;
+    }
+    return null;
+  })();
   const nextChord = (() => {
     if (!pos || pos.bar < 0) return pos ? bars[0]!.chords[0]! : bars[0]!.chords[1] ?? bars[1]?.chords[0] ?? null;
     for (let b = pos.bar, first = true; b < pos.bar + bars.length + 1; b++, first = false) {
@@ -94,12 +109,14 @@ function Groupe({ song, sections }: { song: Song; sections: SongSection[] }) {
         ) : (
           <>
             <p className="now-chord" aria-label="Accord en cours">{current}</p>
-            <p className="muted">{nextChord ? <>Ensuite : <strong className="next-chord">{nextChord}</strong></> : 'Dernier accord'}</p>
+            <p className="muted">{nextChord ? <>Ensuite : <strong className="next-chord">{nextChord}</strong>{beatsToNext !== null && <> dans <span className="beats-left">{beatsToNext}</span> temps</>}</> : 'Dernier accord'}</p>
           </>
         )}
         <p className="muted small">
           {pos && pos.bar >= 0 ? `Mesure ${pos.bar + 1} sur ${bars.length} · ${bars[pos.bar]!.section} · temps ${beat + 1}` : `${bars.length} mesures · ${meter}`}
         </p>
+        <StrumLane style={style} step={pos && pos.bar >= 0 ? pos.step : null} />
+        <p className="muted small">↓ attaque vers le bas, ↑ vers le haut, · main qui continue de bouger sans toucher les cordes.</p>
       </section>
 
       <div className="row groupe-actions">

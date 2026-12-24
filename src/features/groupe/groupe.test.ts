@@ -69,3 +69,15 @@ describe('motifs et calage', () => {
     expect(stepSeconds(60, '6/8')).toBeCloseTo(1 / 3);
   });
 });
+
+import { strumSlots } from './StrumLane';
+describe('rythme animé', () => {
+  it('rock : 8 croches « 1 et 2 et … », motif ↓ ↓↑ ↑↓↑', () => {
+    const s = strumSlots('rock');
+    expect(s.map((x) => x.label)).toEqual(['1', 'et', '2', 'et', '3', 'et', '4', 'et']);
+    expect(s.map((x) => x.strum)).toEqual(['D', null, 'D', 'U', null, 'U', 'D', 'U']);
+  });
+  it('6/8 : 6 croches', () => {
+    expect(strumSlots('ternaire').map((x) => x.strum)).toEqual(['D', null, 'U', 'D', null, 'U']);
+  });
+});
