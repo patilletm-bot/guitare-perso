@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { IconExercises, IconPath, IconSettings, IconSongs, IconToday, IconTools } from './icons';
 import { useSettings } from './useSettings';
+import { BACK_SLOT_ID } from '../ui/BackLink';
 
 export const SECTIONS = [
   { path: '/', label: "Aujourd'hui", Icon: IconToday },
@@ -10,6 +11,8 @@ export const SECTIONS = [
   { path: '/morceaux', label: 'Morceaux', Icon: IconSongs },
   { path: '/outils', label: 'Outils', Icon: IconTools },
 ] as const;
+
+const dateFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
 function titleFor(pathname: string): string {
   if (pathname.startsWith('/reglages')) return 'Réglages';
@@ -39,7 +42,11 @@ export function Layout() {
   return (
     <div className="shell">
       <header className="topbar">
-        <h1 className="topbar-title">{title}</h1>
+        <div className="topbar-main">
+          <div id={BACK_SLOT_ID} className="topbar-back" />
+          {pathname === '/' && <p className="topbar-date">{dateFmt.format(new Date())}</p>}
+          <h1 className="topbar-title">{title}</h1>
+        </div>
         <NavLink to="/reglages" className="icon-button" aria-label="Réglages">
           <IconSettings />
         </NavLink>
@@ -50,7 +57,7 @@ export function Layout() {
       <nav className="tabbar" aria-label="Sections">
         {SECTIONS.map(({ path, label, Icon }) => (
           <NavLink key={path} to={path} end={path === '/'} className="tab">
-            <Icon />
+            <span className="tab-icon"><Icon /></span>
             <span>{label}</span>
           </NavLink>
         ))}

@@ -1,8 +1,8 @@
 """Génère les icônes PNG à partir du même dessin que favicon.svg. Usage : python3 scripts/make-icons.py"""
 from PIL import Image, ImageDraw
 
-BG = (17, 19, 21, 255)
-ACCENT = (255, 181, 71, 255)
+BG = (255, 106, 61, 255)
+ACCENT = (26, 12, 8, 255)
 
 # Contour du médiator (coordonnées 64 x 64, courbes de Bézier cubiques), identique à favicon.svg.
 SEGMENTS = [

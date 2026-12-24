@@ -4,6 +4,8 @@ import { BackLink } from '../../ui/BackLink';
 import { db } from '../../data/db';
 import type { PracticeSession } from '../../data/types';
 import { playNotes } from '../../audio/pluck';
+import { Icon } from '../../ui/Icon';
+import { Ring } from '../../ui/Ring';
 import { useWakeLock } from '../../platform/wakeLock';
 import { formatClock } from '../seance/SessionPlayer';
 import { saveFreeSession } from '../seance/plan';
@@ -84,13 +86,15 @@ export function MinuteurPage() {
         ))}
       </fieldset>
       <section className="card">
-        <div className={`timer${over ? ' over' : ''}`} role="timer" aria-label={target > 0 ? 'Temps restant' : 'Temps écoulé'}>
-          {display}
-        </div>
+        <Ring className="timer-ring" stroke={5} ratio={target > 0 ? elapsed / (target * 60) : (elapsed % 60) / 60}>
+          <div className={`timer${over ? ' over' : ''}`} role="timer" aria-label={target > 0 ? 'Temps restant' : 'Temps écoulé'}>
+            {display}
+          </div>
+        </Ring>
         {over && <p className="ok">Durée atteinte. Tu peux continuer ou enregistrer.</p>}
         <div className="row">
           <button type="button" className={`btn big grow ${running ? '' : 'primary'}`} onClick={toggle} aria-pressed={running}>
-            {running ? 'Pause' : elapsed > 0 ? 'Reprendre' : 'Démarrer'}
+            <Icon name={running ? 'pause' : 'play'} size={22} /> {running ? 'Pause' : elapsed > 0 ? 'Reprendre' : 'Démarrer'}
           </button>
           <button type="button" className="btn big" onClick={reset} disabled={elapsed === 0}>Remettre à zéro</button>
         </div>

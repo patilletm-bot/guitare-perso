@@ -119,7 +119,7 @@ export function ReglagesPage() {
             </label>
           ))}
         </fieldset>
-        <label className="check">
+        <label className="check switch">
           <input type="checkbox" checked={settings.leftHanded} onChange={(e) => updateSettings(db, { leftHanded: e.target.checked })} />
           <span>
             Mode gaucher

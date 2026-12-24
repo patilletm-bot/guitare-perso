@@ -3,6 +3,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../../data/db';
 import { EMPTY_FILTER, filterSongs, masteredSymbols, STATUS_LABELS, type LibraryFilter } from './library';
+import { getTuning } from '../../music/tunings';
+import { Cover } from '../../ui/Cover';
+import { Difficulty } from '../../ui/Difficulty';
+import { Icon } from '../../ui/Icon';
 import { createPlaylist } from './songs';
 
 export function MorceauxPage() {
@@ -21,23 +25,18 @@ export function MorceauxPage() {
 
   return (
     <>
-      <div className="row">
-        <Link to="/morceaux/importer" className="btn primary">+ Importer une tablature</Link>
-        <Link to="/outils/accords" className="btn">Accords</Link>
-        <Link to="/outils/transposeur" className="btn">Transposeur</Link>
-      </div>
-
-      <div className="field" style={{ marginTop: '1rem' }}>
-        <label htmlFor="song-search">Rechercher</label>
+      <div className="search">
+        <label htmlFor="song-search" className="sr-only">Rechercher</label>
+        <Icon name="search" size={22} />
         <input id="song-search" type="search" value={f.query} onChange={(e) => set({ query: e.target.value })} placeholder="Titre, artiste, étiquette" />
       </div>
-      <div className="chips" role="group" aria-label="Statut">
+      <div className="chips scroll" role="group" aria-label="Statut">
         {(['tous', 'a-apprendre', 'en-cours', 'maitrise'] as const).map((s) => (
           <button key={s} type="button" className={`chip${f.status === s ? ' on' : ''}`} aria-pressed={f.status === s} onClick={() => set({ status: s })}>
             {s === 'tous' ? 'Tous' : STATUS_LABELS[s]}
           </button>
         ))}
-        <button type="button" className={`chip${f.favoritesOnly ? ' on' : ''}`} aria-pressed={f.favoritesOnly} onClick={() => set({ favoritesOnly: !f.favoritesOnly })}>★ Favoris</button>
+        <button type="button" className={`chip${f.favoritesOnly ? ' on' : ''}`} aria-pressed={f.favoritesOnly} onClick={() => set({ favoritesOnly: !f.favoritesOnly })}><Icon name="star" size={17} /> Favoris</button>
         <button type="button" className={`chip${f.playableOnly ? ' on' : ''}`} aria-pressed={f.playableOnly} onClick={() => set({ playableOnly: !f.playableOnly })}>Avec mes accords maîtrisés</button>
       </div>
       <details className="more-filters">
@@ -74,23 +73,31 @@ export function MorceauxPage() {
         </div>
       </details>
       {filtered && (
-        <button type="button" className="btn small" onClick={() => { setF(EMPTY_FILTER); setPlaylistId(''); }}>Effacer les filtres</button>
+        <button type="button" className="btn small clear-filters" onClick={() => { setF(EMPTY_FILTER); setPlaylistId(''); }}>Effacer les filtres</button>
       )}
 
-      <h2>{pl ? pl.name : 'Mes morceaux'} ({shown.length})</h2>
+      <div className="section-head">
+        <h2>{pl ? pl.name : 'Mes morceaux'} ({shown.length})</h2>
+        <Link to="/morceaux/importer" className="btn small" aria-label="Importer une tablature"><Icon name="plus" size={18} /> Importer</Link>
+      </div>
       {songs && songs.length === 0 && <p className="muted">Ta bibliothèque est vide. Importe une tablature pour commencer.</p>}
       {songs && songs.length > 0 && shown.length === 0 && <p className="muted">Aucun morceau ne correspond à ces filtres.</p>}
-      <ul className="list">
+      <ul className="song-list">
         {shown.map((s) => (
           <li key={s.id}>
-            <Link to={`/morceaux/${s.id}`} className="list-item">
+            <Link to={`/morceaux/${s.id}`} className="list-item song-row">
+              <Cover title={s.title} artist={s.artist} />
               <span className="grow">
-                <strong>{s.favorite ? '★ ' : ''}{s.title}</strong>
-                <span className="muted block">
-                  {s.artist}{s.artist ? ' · ' : ''}{STATUS_LABELS[s.status]} · {'●'.repeat(s.difficulty)}
-                  {s.chords.length ? ` · ${s.chords.join(' ')}` : ''}
+                <strong className="block truncate">{s.title}</strong>
+                <span className="muted small block truncate">{s.artist}</span>
+                <span className="song-meta">
+                  {s.status !== 'a-apprendre' && <span className={`pill ${s.status}`}>{STATUS_LABELS[s.status]}</span>}
+                  {s.tuning !== 'standard' && <span className="pill">{getTuning(s.tuning).label.split(' (')[0]}</span>}
+                  <span className="truncate">{s.chords.join(' ')}</span>
                 </span>
               </span>
+              {s.favorite && <span className="fav" role="img" aria-label="Favori"><Icon name="starFull" size={18} /></span>}
+              <Difficulty value={s.difficulty} />
             </Link>
           </li>
         ))}
@@ -113,6 +120,11 @@ export function MorceauxPage() {
           <button type="submit" className="btn" disabled={!newList.trim()}>Créer</button>
         </form>
       </section>
+
+      <div className="row">
+        <Link to="/outils/accords" className="btn grow"><Icon name="chord" /> Accords</Link>
+        <Link to="/outils/transposeur" className="btn grow"><Icon name="swap" /> Transposeur</Link>
+      </div>
     </>
   );
 }

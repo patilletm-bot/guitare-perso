@@ -9,6 +9,8 @@ import { clampBpm } from '../../audio/schedule';
 import { useWakeLock } from '../../platform/wakeLock';
 import { BackLink } from '../../ui/BackLink';
 import { MetronomeControl } from '../../ui/MetronomeControl';
+import { Cover } from '../../ui/Cover';
+import { Icon } from '../../ui/Icon';
 import { NotFound } from '../../ui/NotFound';
 import { SongLines, simplificationsIn } from './SongLines';
 import { updateSong } from './songs';
@@ -131,10 +133,21 @@ function Practice({ song, sections }: { song: Song; sections: import('../../data
   return (
     <article className="practice">
       <BackLink to={`/morceaux/${song.id}`} label={song.title} />
-      <h2>{song.title} <span className="muted">· {song.artist}</span></h2>
+      <header className="practice-head">
+        <Cover title={song.title} artist={song.artist} />
+        <div className="grow">
+          <h2>{song.title}</h2>
+          <p className="muted">{song.artist}</p>
+        </div>
+      </header>
       {song.nextStep && <p className="next-step"><strong>Objectif :</strong> {song.nextStep}</p>}
 
-      <details className="card practice-settings" open>
+      <section className="card">
+        <MetronomeControl initialBpm={bpm} onBpmChange={setBpm} />
+        {song.originalTempo && <p className="muted small">Tempo original : {song.originalTempo} BPM · tempo de travail : {baseTempo} BPM.</p>}
+      </section>
+
+      <details className="card fold practice-settings">
         <summary>Réglages de pratique</summary>
         <div className="practice-grid">
           <div className="field">
@@ -146,7 +159,7 @@ function Practice({ song, sections }: { song: Song; sections: import('../../data
             </div>
             {capo && <p className="muted small">Ou capo case {capo.capo} avec les formes {capo.shapes.join(' ')}.</p>}
           </div>
-          <label className="check">
+          <label className="check switch">
             <input type="checkbox" checked={prefs.simplify} onChange={(e) => savePrefs({ simplify: e.target.checked })} />
             <span>Accords simplifiés<span className="muted block small">Marqués d’un astérisque.</span></span>
           </label>
@@ -182,7 +195,7 @@ function Practice({ song, sections }: { song: Song; sections: import('../../data
           </p>
         </div>
 
-        <label className="check">
+        <label className="check switch">
           <input type="checkbox" checked={progressive} onChange={(e) => setProgressive(e.target.checked)} />
           <span>Tempo progressif : +{stepBpm} BPM à chaque tour, jusqu’à {targetBpm} BPM</span>
         </label>
@@ -193,8 +206,6 @@ function Practice({ song, sections }: { song: Song; sections: import('../../data
             <button type="button" className="btn small" aria-label="Cible plus 5" onClick={() => setTargetBpm((t) => clampBpm(t + 5))}>Cible +5</button>
           </div>
         )}
-        <MetronomeControl initialBpm={bpm} onBpmChange={setBpm} />
-        {song.originalTempo && <p className="muted small">Tempo original : {song.originalTempo} BPM · tempo de travail : {baseTempo} BPM.</p>}
       </details>
 
       {simplified.length > 0 && <p className="simplified-legend">* Simplification : {simplified.join(', ')}. L’accord d’origine reste visible en désactivant l’option.</p>}
@@ -219,7 +230,7 @@ function Practice({ song, sections }: { song: Song; sections: import('../../data
 
       <div className="practice-bar">
         <button type="button" className={`btn ${playing ? 'danger' : 'primary'} grow`} onClick={start} disabled={count !== null}>
-          {playing ? '❚❚ Pause' : '▶ Défilement'}
+          <Icon name={playing ? 'pause' : 'play'} size={22} /> {playing ? 'Pause' : 'Défilement'}
         </button>
         <span className="practice-status" aria-live="polite">{bpm} BPM{turns ? ` · tour ${turns + 1}` : ''}</span>
       </div>

@@ -67,14 +67,14 @@ test('accords : schéma, simplification, écoute, favori et mode gaucher', async
   await page.getByRole('link', { name: /Si mineur \(barré\)/ }).first().click();
   await expect(page.getByRole('img', { name: /Si mineur \(barré\)/ })).toBeVisible();
   await expect(page.getByText('Version simplifiée')).toBeVisible();
-  await page.getByRole('button', { name: '▶ Écouter gratté' }).click();
-  await page.getByRole('button', { name: '☆ Ajouter aux favoris' }).click();
-  await expect(page.getByRole('button', { name: '★ Favori' })).toBeVisible();
+  await page.getByRole('button', { name: 'Écouter gratté' }).click();
+  await page.getByRole('button', { name: 'Ajouter aux favoris' }).click();
+  await expect(page.getByRole('button', { name: 'Favori' })).toBeVisible();
   await page.getByRole('link', { name: /Bm7/ }).click();
   await expect(page.getByRole('heading', { name: /Bm7/ })).toBeVisible();
 
   await page.goto('/#/outils/accords');
-  await page.getByRole('button', { name: '★ Favoris' }).click();
+  await page.getByRole('button', { name: 'Favoris' }).click();
   await expect(page.locator('.chord-grid li')).toHaveCount(1);
 
   await page.goto('/#/reglages');
@@ -90,7 +90,7 @@ test('gammes et transposeur', async ({ page }) => {
   await page.getByLabel('Tonalité').selectOption({ label: 'E (Mi)' });
   await expect(page.getByText(/Pentatonique mineure de E : E \(1\) · G \(♭3\) · A \(4\) · B \(5\) · D \(♭7\)/)).toBeVisible();
   await page.getByRole('radio', { name: 'Degrés' }).click();
-  await page.getByRole('button', { name: '▶ Écouter la gamme' }).click();
+  await page.getByRole('button', { name: 'Écouter la gamme' }).click();
 
   await page.goto('/#/outils/transposeur');
   await page.getByRole('button', { name: 'Un demi-ton plus haut' }).click();
