@@ -12,6 +12,7 @@ import { Icon } from '../../ui/Icon';
 import { NotFound } from '../../ui/NotFound';
 import { STATUS_LABELS } from './library';
 import { SongChords, SongGuide } from './SongChords';
+import { ScoreFiles } from '../partitions/ScoreFiles';
 import { deleteSong, deleteVersion, reliabilityText, setActiveVersion, songToText, toggleInPlaylist, updateSong, versionSignals } from './songs';
 import { updateSettings } from '../../data/settings';
 
@@ -91,6 +92,8 @@ export function SongPage() {
           <SongGuide song={song} sections={active.sections} />
         </section>
       )}
+
+      <ScoreFiles songId={song.id} />
 
       <section className="card" aria-labelledby="versions">
         <h3 id="versions">Versions et confiance</h3>

@@ -39,5 +39,6 @@ export function sampleTables(): { [K in keyof Tables]: Tables[K][] } {
       causeId: 'doigt-touche-voisine',
     }],
     meta: [{ key: 'createdAt', value: t }],
+    scoreFiles: [{ id: 'score-1', songId: 'song-1', name: 'riff.gp', format: 'gp', sizeBytes: 3, dataBase64: 'AAEC', importedAt: t, trackIndex: 0 }],
   };
 }

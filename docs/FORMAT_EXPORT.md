@@ -9,11 +9,11 @@ La source de vérité du format est `src/data/schemas.ts` (validation) et `src/d
 ```json
 {
   "format": "guitare-perso",
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "exportedAt": "2026-12-21T18:30:00.000Z",
   "app": "Guitare perso 0.1.0",
   "tables": { "settings": [], "songs": [], "songVersions": [], "playlists": [], "sessions": [],
-              "exerciseProgress": [], "lessonProgress": [], "chordProgress": [], "checks": [], "meta": [] }
+              "exerciseProgress": [], "lessonProgress": [], "chordProgress": [], "checks": [], "scoreFiles": [], "meta": [] }
 }
 ```
 
@@ -21,7 +21,7 @@ La source de vérité du format est `src/data/schemas.ts` (validation) et `src/d
 - Chaque table est un tableau d'objets ; l'ordre n'a pas d'importance.
 - Les champs inconnus sont **refusés**, pas ignorés : aucune donnée n'est perdue en silence.
 
-## Tables (schéma 3)
+## Tables (schéma 4)
 
 | Table | Clé | Contenu |
 | --- | --- | --- |
@@ -34,6 +34,7 @@ La source de vérité du format est `src/data/schemas.ts` (validation) et `src/d
 | `lessonProgress` | `lessonId` | `viewedAt`, `testPassedAt`, `notes` |
 | `chordProgress` | `chordId` | `favorite`, `mastered`, `lastCheckedAt` |
 | `checks` | `id` | Contrôles au micro : `at`, `kind` (`accord`, `note`), `target`, `perString[]` (`string` 1-6, `result` : `juste`, `fausse`, `etouffee`, `manquante`, `incertaine`, `cents`, `confidence` 0-1), `causeId` |
+| `scoreFiles` | `id` | Partitions Guitar Pro ou MusicXML importées : `songId`, `name` (nom du fichier), `format` (`gp3`, `gp4`, `gp5`, `gpx`, `gp`, `musicxml`), `sizeBytes`, `dataBase64` (le fichier tel quel, en base64), `importedAt`, `trackIndex` (piste choisie) |
 | `meta` | `key` | Informations techniques, par exemple `createdAt` de la base |
 
 ## Import
@@ -50,6 +51,7 @@ La source de vérité du format est `src/data/schemas.ts` (validation) et `src/d
 | 1 | Version initiale | — |
 | 2 | Préférences de pratique par morceau (`songs[].practice`) | Ajoute `practice: { transpose: 0, simplify: false, scrollSpeed: 20 }` |
 | 3 | Étalonnage du micro sans latence (`settings[].calibration` = `{ at, inputLevelDb, noiseFloorDb }`) | Retire `calibration.latencyMs` |
+| 4 | Partitions Guitar Pro et MusicXML (`scoreFiles`) | Ajoute `scoreFiles: []` |
 
 ## Évolution du schéma
 

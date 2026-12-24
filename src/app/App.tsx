@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { createHashRouter, RouterProvider } from 'react-router-dom';
 import { Layout } from './Layout';
 import { AujourdhuiPage } from '../features/aujourdhui/AujourdhuiPage';
@@ -19,6 +20,7 @@ import { SongPage } from '../features/morceaux/SongPage';
 import { VersionPage } from '../features/morceaux/VersionPage';
 import { PracticePage } from '../features/morceaux/PracticePage';
 import { GroupePage } from '../features/groupe/GroupePage';
+const ScorePage = lazy(() => import('../features/partitions/ScorePage').then((m) => ({ default: m.ScorePage })));
 import { PlaylistPage } from '../features/morceaux/PlaylistPage';
 import { AccordeurPage } from '../features/outils/AccordeurPage';
 import { MetronomePage } from '../features/outils/MetronomePage';
@@ -51,6 +53,7 @@ const router = createHashRouter([
       { path: 'morceaux/:songId', element: <SongPage /> },
       { path: 'morceaux/:songId/pratique', element: <PracticePage /> },
       { path: 'morceaux/:songId/groupe', element: <GroupePage /> },
+      { path: 'morceaux/:songId/partitions/:scoreId', element: <Suspense fallback={<p className="muted">Chargement…</p>}><ScorePage /></Suspense> },
       { path: 'morceaux/:songId/versions/:versionId', element: <VersionPage /> },
       { path: 'outils', element: <OutilsPage /> },
       { path: 'outils/accords', element: <AccordsPage /> },

@@ -10,12 +10,13 @@ import type {
   Settings,
   Song,
   SongVersion,
+  ScoreFile,
 } from './types';
 
 export const DB_NAME = 'guitare-perso';
 
 /** Version courante du schéma. Toute évolution ajoute une version et une migration dans `migrations.ts`. */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export type GuitareDb = Dexie & {
   settings: EntityTable<Settings, 'id'>;
@@ -28,6 +29,7 @@ export type GuitareDb = Dexie & {
   chordProgress: EntityTable<ChordProgress, 'chordId'>;
   checks: EntityTable<CheckRecord, 'id'>;
   meta: EntityTable<MetaEntry, 'key'>;
+  scoreFiles: EntityTable<ScoreFile, 'id'>;
 };
 
 /** Index Dexie par version de schéma. Ne jamais modifier une version publiée : en ajouter une. */
@@ -69,6 +71,20 @@ export const SCHEMA_HISTORY: Record<number, Record<string, string>> = {
     chordProgress: 'chordId',
     checks: 'id, at, target',
     meta: 'key',
+  },
+  // Version 4 : partitions Guitar Pro / MusicXML importées (table scoreFiles).
+  4: {
+    settings: 'id',
+    songs: 'id, title, artist, status, difficulty, *chords, updatedAt',
+    songVersions: 'id, songId',
+    playlists: 'id, name',
+    sessions: 'id, startedAt, kind',
+    exerciseProgress: 'exerciseId, nextReviewAt',
+    lessonProgress: 'lessonId',
+    chordProgress: 'chordId',
+    checks: 'id, at, target',
+    meta: 'key',
+    scoreFiles: 'id, songId',
   },
 };
 

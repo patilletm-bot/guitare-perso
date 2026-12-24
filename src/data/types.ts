@@ -178,6 +178,19 @@ export interface MetaEntry {
   value: string;
 }
 
+/** Fichier de partition (Guitar Pro, MusicXML) importé par l'utilisateur, gardé tel quel en base64. */
+export interface ScoreFile {
+  id: string;
+  songId: string;
+  name: string;
+  format: 'gp3' | 'gp4' | 'gp5' | 'gpx' | 'gp' | 'musicxml';
+  sizeBytes: number;
+  dataBase64: string;
+  importedAt: string;
+  /** Piste affichée en dernier (index dans la partition). */
+  trackIndex: number;
+}
+
 export interface Tables {
   settings: Settings;
   songs: Song;
@@ -189,6 +202,7 @@ export interface Tables {
   chordProgress: ChordProgress;
   checks: CheckRecord;
   meta: MetaEntry;
+  scoreFiles: ScoreFile;
 }
 
 export type TableName = keyof Tables;
@@ -204,4 +218,5 @@ export const TABLE_NAMES: readonly TableName[] = [
   'chordProgress',
   'checks',
   'meta',
+  'scoreFiles',
 ] as const;

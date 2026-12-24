@@ -197,9 +197,10 @@ export async function updateSong(db: GuitareDb, songId: string, patch: Partial<O
 }
 
 export async function deleteSong(db: GuitareDb, songId: string): Promise<void> {
-  await db.transaction('rw', db.songs, db.songVersions, db.playlists, db.settings, async () => {
+  await db.transaction('rw', [db.songs, db.songVersions, db.playlists, db.settings, db.scoreFiles], async () => {
     await db.songs.delete(songId);
     await db.songVersions.where('songId').equals(songId).delete();
+    await db.scoreFiles.where('songId').equals(songId).delete();
     await db.playlists.toCollection().modify((p: Playlist) => {
       p.songIds = p.songIds.filter((id) => id !== songId);
     });

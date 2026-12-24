@@ -156,11 +156,22 @@ export const checkSchema = z.strictObject({
 
 export const metaSchema = z.strictObject({ key: z.string().min(1), value: z.string() });
 
+export const scoreFileSchema = z.strictObject({
+  id: z.string().min(1),
+  songId: z.string().min(1),
+  name: z.string(),
+  format: z.enum(['gp3', 'gp4', 'gp5', 'gpx', 'gp', 'musicxml']),
+  sizeBytes: z.number().int().min(0),
+  dataBase64: z.string().regex(/^[A-Za-z0-9+/]*={0,2}$/, 'base64 attendu'),
+  importedAt: isoDate,
+  trackIndex: z.number().int().min(0),
+});
+
 export const EXPORT_FORMAT = 'guitare-perso';
 
 export const exportFileSchema = z.strictObject({
   format: z.literal(EXPORT_FORMAT),
-  schemaVersion: z.literal(3),
+  schemaVersion: z.literal(4),
   exportedAt: isoDate,
   app: z.string(),
   tables: z.strictObject({
@@ -174,6 +185,7 @@ export const exportFileSchema = z.strictObject({
     chordProgress: z.array(chordProgressSchema),
     checks: z.array(checkSchema),
     meta: z.array(metaSchema),
+    scoreFiles: z.array(scoreFileSchema),
   }),
 });
 
