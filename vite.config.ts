@@ -26,6 +26,8 @@ export default defineConfig({
         orientation: 'any',
         background_color: '#0f0e11',
         theme_color: '#0f0e11',
+        // Partage Android : « Partager » → « Guitare » ouvre l'import avec le texte sélectionné.
+        share_target: { action: './', method: 'GET', enctype: 'application/x-www-form-urlencoded', params: { title: 'title', text: 'text', url: 'url' } },
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

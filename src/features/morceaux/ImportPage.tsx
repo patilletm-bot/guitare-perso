@@ -5,15 +5,19 @@ import { db } from '../../data/db';
 import { BackLink } from '../../ui/BackLink';
 import { ImportEditor, type EditorState } from './ImportEditor';
 import { addVersion, createSongFromImport } from './songs';
+import { splitTitle, takeShare } from './share';
 
 export function ImportPage() {
   const [params] = useSearchParams();
   const songId = params.get('morceau');
   const song = useLiveQuery(() => (songId ? db.songs.get(songId) : undefined), [songId]);
   const navigate = useNavigate();
-  const [title, setTitle] = useState('');
-  const [artist, setArtist] = useState('');
-  const [state, setState] = useState<EditorState>({ rawText: '', reverted: new Set(), source: '', label: '', reliability: null });
+  // Texte reçu par « Partager » depuis le navigateur (lu une seule fois).
+  const [shared] = useState(() => (params.get('partage') ? takeShare(window.sessionStorage) : null));
+  const guess = shared ? splitTitle(shared.title) : { title: '', artist: '' };
+  const [title, setTitle] = useState(guess.title);
+  const [artist, setArtist] = useState(guess.artist);
+  const [state, setState] = useState<EditorState>({ rawText: shared?.text ?? '', reverted: new Set(), source: shared?.source ?? '', label: '', reliability: null });
   const [saving, setSaving] = useState(false);
 
   async function save() {
@@ -32,6 +36,7 @@ export function ImportPage() {
     <>
       <BackLink to={songId ? `/morceaux/${songId}` : '/morceaux'} label={song ? song.title : 'Morceaux'} />
       <h2>{songId ? `Nouvelle version de « ${song?.title ?? ''} »` : 'Importer une tablature'}</h2>
+      {shared && <p role="status" className="ok">Texte reçu par partage. Vérifie le titre et l’artiste, puis enregistre : il reste sur ton téléphone.</p>}
       <p className="muted">
         Le texte collé est conservé tel quel. Le nettoyage est affiché ligne par ligne et chaque transformation peut être annulée.
       </p>

@@ -11,6 +11,7 @@ import { Difficulty } from '../../ui/Difficulty';
 import { Icon } from '../../ui/Icon';
 import { NotFound } from '../../ui/NotFound';
 import { STATUS_LABELS } from './library';
+import { SongChords, SongGuide } from './SongChords';
 import { deleteSong, deleteVersion, reliabilityText, setActiveVersion, songToText, toggleInPlaylist, updateSong, versionSignals } from './songs';
 import { updateSettings } from '../../data/settings';
 
@@ -74,9 +75,21 @@ export function SongPage() {
         <div><dt>Capo</dt><dd>{song.capo || 'Sans'}</dd></div>
         <div><dt>Niveau</dt><dd><Difficulty value={song.difficulty} /></dd></div>
       </dl>
-      <p className="chord-names" aria-label="Accords du morceau">{song.chords.map((c) => <span key={c}>{c}</span>)}</p>
       {song.tuning !== 'standard' && <p className="muted">Accordage : {getTuning(song.tuning).label}</p>}
       {song.nextStep && <p className="next-step"><strong>Prochaine étape :</strong> {song.nextStep}</p>}
+      {song.notes && <p className="song-notes">{song.notes}</p>}
+
+      <section className="card" aria-labelledby="song-chords">
+        <h3 id="song-chords">Les accords</h3>
+        {song.chords.length ? <SongChords chords={song.chords} tuning={song.tuning} /> : <p className="muted">Aucun accord reconnu dans la fiche.</p>}
+      </section>
+
+      {active && (
+        <section className="card" aria-labelledby="song-guide">
+          <h3 id="song-guide">Comment l’apprendre</h3>
+          <SongGuide song={song} sections={active.sections} />
+        </section>
+      )}
 
       <section className="card" aria-labelledby="versions">
         <h3 id="versions">Versions et confiance</h3>
@@ -104,6 +117,7 @@ export function SongPage() {
             );
           })}
         </ul>
+        <p className="muted small">Pour ajouter une tablature (riff, solo, morceau complet), colle-la ou partage-la depuis ton navigateur avec « Ajouter une version » : les lignes de tablature sont reconnues et restent sur ton téléphone.</p>
         <Link to={`/morceaux/importer?morceau=${song.id}`} className="btn"><Icon name="plus" /> Ajouter une version</Link>
       </section>
 

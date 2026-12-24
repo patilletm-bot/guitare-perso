@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { SongVersion } from '../../data/types';
 import { ACTION_LABELS, REVERT_LABELS, changeKey, parseTab, type ChangeAction } from './tabParser';
 import { SongLines } from './SongLines';
@@ -22,6 +22,7 @@ const RELIABILITY_HELP = ['Sûrement fausse', 'Douteuse', 'Correcte à vérifier
 /** Saisie du texte, aperçu du nettoyage et liste des transformations, chacune annulable. */
 export function ImportEditor({ state, onChange }: Props) {
   const parsed = useMemo(() => parseTab(state.rawText, { reverted: state.reverted }), [state.rawText, state.reverted]);
+  const [fileError, setFileError] = useState('');
   const set = (patch: Partial<EditorState>) => onChange({ ...state, ...patch });
   const toggle = (key: string) => {
     const next = new Set(state.reverted);
@@ -37,6 +38,24 @@ export function ImportEditor({ state, onChange }: Props) {
         <textarea id="raw" className="mono" rows={10} value={state.rawText} onChange={(e) => set({ rawText: e.target.value })} spellCheck={false}
           placeholder="Colle ici les accords ou la tablature copiés depuis un site, un PDF ou tes notes." />
       </div>
+      <div className="row">
+        <label className="btn small file-pick">
+          Ouvrir un fichier texte
+          <input type="file" accept=".txt,.tab,.crd,.chopro,.cho,.pro,text/plain" className="sr-only"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (!f) return;
+              if (f.size > 512 * 1024) { setFileError('Fichier trop gros pour une tablature texte (plus de 512 Ko).'); return; }
+              const text = await f.text();
+              if (/\u0000/.test(text)) { setFileError('Ce fichier n’est pas du texte (un fichier Guitar Pro, par exemple). Ouvre-le dans son appli et copie la tablature en texte.'); return; }
+              setFileError('');
+              set({ rawText: text.replace(/\r\n/g, '\n'), source: state.source || f.name });
+            }} />
+        </label>
+        <span className="muted small">.txt, .tab, .crd ou ChordPro. Le fichier est lu sur ton téléphone, rien n’est envoyé.</span>
+      </div>
+      {fileError && <p role="alert" className="error">{fileError}</p>}
       <div className="form-grid">
         <div className="field">
           <label htmlFor="label">Nom de la version</label>

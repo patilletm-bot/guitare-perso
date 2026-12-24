@@ -12,6 +12,7 @@ import { MetronomeControl } from '../../ui/MetronomeControl';
 import { Cover } from '../../ui/Cover';
 import { Icon } from '../../ui/Icon';
 import { NotFound } from '../../ui/NotFound';
+import { SongChords } from './SongChords';
 import { SongLines, simplificationsIn } from './SongLines';
 import { updateSong } from './songs';
 import { updateSettings } from '../../data/settings';
@@ -206,6 +207,11 @@ function Practice({ song, sections }: { song: Song; sections: import('../../data
             <button type="button" className="btn small" aria-label="Cible plus 5" onClick={() => setTargetBpm((t) => clampBpm(t + 5))}>Cible +5</button>
           </div>
         )}
+      </details>
+
+      <details className="card fold">
+        <summary>Schémas des accords</summary>
+        <SongChords chords={transposedChords} tuning={prefs.transpose === 0 ? song.tuning : 'standard'} />
       </details>
 
       {simplified.length > 0 && <p className="simplified-legend">* Simplification : {simplified.join(', ')}. L’accord d’origine reste visible en désactivant l’option.</p>}
