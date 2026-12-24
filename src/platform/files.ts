@@ -20,3 +20,20 @@ export async function readFileAsText(file: File): Promise<string> {
     return new TextDecoder('windows-1252').decode(bytes);
   }
 }
+
+/** Le partage de fichiers n'existe que sur certains navigateurs, et refuse le .json : on envoie du .txt. */
+export function canShareTextFile(): boolean {
+  if (typeof navigator.canShare !== 'function') return false;
+  return navigator.canShare({ files: [new File([''], 'sauvegarde.txt', { type: 'text/plain' })] });
+}
+
+/** Ouvre le partage du téléphone. Renvoie false si l'utilisateur annule. */
+export async function shareTextFile(fileName: string, content: string): Promise<boolean> {
+  try {
+    await navigator.share({ files: [new File([content], fileName, { type: 'text/plain' })], title: fileName });
+    return true;
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') return false;
+    throw e;
+  }
+}

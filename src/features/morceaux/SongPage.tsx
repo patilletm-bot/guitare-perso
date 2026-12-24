@@ -14,6 +14,7 @@ import { NotFound } from '../../ui/NotFound';
 import { NumberInput } from '../../ui/NumberInput';
 import { STATUS_LABELS } from './library';
 import { SongChords, SongGuide } from './SongChords';
+import { AudioFiles } from '../audio/AudioFiles';
 import { ScoreFiles } from '../partitions/ScoreFiles';
 import { deleteSong, deleteVersion, reliabilityText, setActiveVersion, songToText, toggleInPlaylist, updateSong, versionSignals } from './songs';
 import { updateSettings } from '../../data/settings';
@@ -60,6 +61,12 @@ export function SongPage() {
     setSaved(true);
   }
 
+  async function markMastered() {
+    const patch = { status: 'maitrise', progress: 100 } as const;
+    setDraft({ ...d, ...patch });
+    await updateSong(db, song!.id, { ...patch, lastPracticedAt: new Date().toISOString() });
+  }
+
   return (
     <article>
       <BackLink to="/morceaux" label="Morceaux" />
@@ -78,6 +85,7 @@ export function SongPage() {
           <Icon name={song.favorite ? 'starFull' : 'star'} size={24} />
         </button>
       </div>
+      {song.status !== 'maitrise' && <p><button type="button" className="btn" onClick={markMastered}><Icon name="check" /> Je sais le jouer</button></p>}
       <dl className="facts">
         <div><dt>Tonalité</dt><dd>{song.key ?? '–'}</dd></div>
         <div><dt>Tempo</dt><dd>{song.workTempo ?? song.originalTempo ?? '–'}</dd></div>
@@ -99,6 +107,8 @@ export function SongPage() {
           <SongGuide song={song} sections={active.sections} />
         </section>
       )}
+
+      <AudioFiles songId={song.id} />
 
       <ScoreFiles songId={song.id} />
 
@@ -193,7 +203,7 @@ export function SongPage() {
         {confirmDelete && (
           <div className="confirm" role="alertdialog" aria-labelledby="del-title">
             <h4 id="del-title">Supprimer « {song.title} » et ses {versions.length} version{versions.length > 1 ? 's' : ''} ?</h4>
-            <p className="warn">C’est définitif, sauf si tu as un export récent.</p>
+            <p className="warn">C’est définitif, sauf si tu as un export récent. Les fichiers audio du morceau sont aussi effacés.</p>
             <div className="row">
               <button type="button" className="btn danger" onClick={async () => { await deleteSong(db, song.id); navigate('/morceaux'); }}>Supprimer</button>
               <button type="button" className="btn" onClick={() => setConfirmDelete(false)}>Annuler</button>

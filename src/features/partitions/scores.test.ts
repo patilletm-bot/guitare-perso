@@ -38,7 +38,7 @@ describe('fichiers de partition', () => {
   it('enregistre, supprime, et part avec son morceau', async () => {
     const db = createDb(`scores-${Math.random()}`);
     dbs.push(db);
-    await db.songs.add({ id: 's', title: 'T', artist: '', key: null, capo: 0, tuning: 'standard', originalTempo: null, workTempo: null, difficulty: 1, status: 'a-apprendre', progress: 0, notes: '', nextStep: '', favorite: false, tags: [], chords: [], origin: 'importe', practice: { transpose: 0, simplify: false, scrollSpeed: 20 }, createdAt: '2026-12-24T10:00:00.000Z', updatedAt: '2026-12-24T10:00:00.000Z' });
+    await db.songs.add({ id: 's', title: 'T', artist: '', key: null, capo: 0, tuning: 'standard', originalTempo: null, workTempo: null, difficulty: 1, status: 'a-apprendre', progress: 0, notes: '', nextStep: '', favorite: false, tags: [], chords: [], origin: 'importe', practice: { transpose: 0, simplify: false, scrollSpeed: 20 }, lastPracticedAt: null, createdAt: '2026-12-24T10:00:00.000Z', updatedAt: '2026-12-24T10:00:00.000Z' });
     const a = await addScoreFile(db, 's', 'a.gp5', enc('\u0018FICHIER GUITAR PRO v5.00 xxx'));
     await addScoreFile(db, 's', 'b.gpx', enc('BCFZ xxx'));
     expect((await db.scoreFiles.get(a))!.format).toBe('gp5');
@@ -49,7 +49,7 @@ describe('fichiers de partition', () => {
   });
   it('export en version 3 : la table des partitions est ajoutée, vide', () => {
     const out = migrateExport({ format: 'guitare-perso', schemaVersion: 3, tables: { songs: [] } }) as { schemaVersion: number; tables: { scoreFiles: unknown[] } };
-    expect(out.schemaVersion).toBe(4);
+    expect(out.schemaVersion).toBe(5);
     expect(out.tables.scoreFiles).toEqual([]);
   });
 });

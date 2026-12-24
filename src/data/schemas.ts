@@ -48,6 +48,7 @@ export const songSchema = z.strictObject({
     simplify: z.boolean(),
     scrollSpeed: z.number().min(0).max(200),
   }),
+  lastPracticedAt: isoDate.nullable(),
   createdAt: isoDate,
   updatedAt: isoDate,
 });
@@ -171,7 +172,7 @@ export const EXPORT_FORMAT = 'guitare-perso';
 
 export const exportFileSchema = z.strictObject({
   format: z.literal(EXPORT_FORMAT),
-  schemaVersion: z.literal(4),
+  schemaVersion: z.literal(5),
   exportedAt: isoDate,
   app: z.string(),
   tables: z.strictObject({

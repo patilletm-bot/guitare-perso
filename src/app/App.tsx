@@ -23,6 +23,7 @@ import { PracticePage } from '../features/morceaux/PracticePage';
 import { GrillePage } from '../features/groupe/GrillePage';
 import { PretsPage } from '../features/morceaux/PretsPage';
 const ScorePage = lazy(() => import('../features/partitions/ScorePage').then((m) => ({ default: m.ScorePage })));
+import { AudioPage } from '../features/audio/AudioPage';
 import { PlaylistPage } from '../features/morceaux/PlaylistPage';
 import { AccordeurPage } from '../features/outils/AccordeurPage';
 import { MetronomePage } from '../features/outils/MetronomePage';
@@ -57,6 +58,7 @@ const router = createHashRouter([
       { path: 'morceaux/:songId/pratique', element: <PracticePage /> },
       { path: 'morceaux/:songId/grille', element: <GrillePage /> },
       { path: 'morceaux/:songId/partitions/:scoreId', element: <Suspense fallback={<p className="muted">Chargement…</p>}><ScorePage /></Suspense> },
+      { path: 'morceaux/:songId/audio/:audioId', element: <AudioPage /> },
       { path: 'morceaux/:songId/versions/:versionId', element: <VersionPage /> },
       { path: 'outils', element: <OutilsPage /> },
       { path: 'outils/accords', element: <AccordsPage /> },

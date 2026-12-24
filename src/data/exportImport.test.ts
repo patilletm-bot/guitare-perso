@@ -174,3 +174,35 @@ describe('migration du schéma 2 vers 3', () => {
     expect((await db.settings.get('settings'))!.calibration).toEqual({ at: '2026-12-21T10:00:00.000Z', inputLevelDb: -20, noiseFloorDb: -60 });
   });
 });
+
+describe('migration du schéma 4 vers 5', () => {
+  const v4 = () => {
+    const t = sampleTables();
+    const { lastPracticedAt: _drop, ...song } = t.songs[0]!;
+    return { ...t, songs: [song, { ...song, id: 'jamais-joue' }] };
+  };
+  const played = '2026-12-20T18:45:00.000Z';
+
+  it('un export en schéma 4 reprend la dernière pratique depuis les séances', async () => {
+    const db = freshDb();
+    await importFromText(db, JSON.stringify({ format: 'guitare-perso', schemaVersion: 4, exportedAt: '2026-12-24T10:00:00.000Z', app: 'Guitare perso 0.1.0', tables: v4() }));
+    expect((await db.songs.get('song-1'))!.lastPracticedAt).toBe(played);
+    expect((await db.songs.get('jamais-joue'))!.lastPracticedAt).toBeNull();
+  });
+
+  it('une base en version 4 est migrée à l’ouverture sans rien perdre', async () => {
+    const Dexie = (await import('dexie')).default;
+    const { SCHEMA_HISTORY } = await import('./db');
+    const name = `test-migration-v4-${Date.now()}`;
+    const old = new Dexie(name);
+    old.version(4).stores(SCHEMA_HISTORY[4]!);
+    for (const [table, rows] of Object.entries(v4())) await old.table(table).bulkAdd(rows as unknown[]);
+    old.close();
+    const db = createDb(name);
+    dbs.push(db);
+    expect((await db.songs.get('song-1'))!.lastPracticedAt).toBe(played);
+    expect((await db.songs.get('jamais-joue'))!.lastPracticedAt).toBeNull();
+    expect(await db.sessions.toArray()).toEqual(sampleTables().sessions);
+    expect(await db.scoreFiles.toArray()).toEqual(sampleTables().scoreFiles);
+  });
+});

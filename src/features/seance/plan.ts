@@ -137,6 +137,7 @@ export async function saveSession(db: GuitareDb, session: PracticeSession): Prom
         const song = await db.songs.get(step.refId);
         if (!song) return;
         if (song.status === 'a-apprendre') await db.songs.update(song.id, { status: 'en-cours', updatedAt: session.endedAt });
+        await db.songs.update(song.id, { lastPracticedAt: session.endedAt });
         const settings = (await db.settings.get('settings')) ?? DEFAULT_SETTINGS;
         await db.settings.put({ ...settings, lastSongId: song.id });
       });

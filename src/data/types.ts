@@ -60,6 +60,8 @@ export interface Song {
   chords: string[];
   origin: SongOrigin;
   practice: SongPracticePrefs;
+  /** Dernière fois que le morceau a été joué dans l'appli. */
+  lastPracticedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -191,6 +193,28 @@ export interface ScoreFile {
   trackIndex: number;
 }
 
+/**
+ * Enregistrement audio importé par l'utilisateur (MP3…). Le contenu est dans `audioData`, à part,
+ * pour ne pas réécrire tout le fichier à chaque réglage de vitesse ou de boucle.
+ */
+export interface AudioTrack {
+  id: string;
+  songId: string;
+  name: string;
+  sizeBytes: number;
+  durationSec: number;
+  importedAt: string;
+  /** Vitesse de lecture, 1 = normale. */
+  speed: number;
+  loopStart: number | null;
+  loopEnd: number | null;
+}
+
+export interface AudioData {
+  id: string;
+  blob: Blob;
+}
+
 export interface Tables {
   settings: Settings;
   songs: Song;
@@ -220,3 +244,6 @@ export const TABLE_NAMES: readonly TableName[] = [
   'meta',
   'scoreFiles',
 ] as const;
+
+/** Tables qui restent sur l'appareil : trop lourdes pour l'export JSON, et l'utilisateur possède déjà les fichiers. */
+export const DEVICE_ONLY_TABLES = ['audioTracks', 'audioData'] as const;

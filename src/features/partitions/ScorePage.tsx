@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import type { AlphaTabApi } from '@coderline/alphatab';
 import { db } from '../../data/db';
 import type { ScoreFile } from '../../data/types';
+import { useMarkPlayed } from '../morceaux/useMarkPlayed';
 import { useWakeLock } from '../../platform/wakeLock';
 import { BackLink } from '../../ui/BackLink';
 import { Icon } from '../../ui/Icon';
@@ -20,6 +21,7 @@ export function ScorePage() {
   const song = useLiveQuery(() => db.songs.get(songId).then((x) => x ?? null), [songId]);
   const file = useLiveQuery(() => db.scoreFiles.get(scoreId).then((x) => x ?? null), [scoreId]);
   useWakeLock(true);
+  useMarkPlayed(songId);
   if (song === undefined || file === undefined) return <p className="muted">Chargement…</p>;
   if (!song || !file || file.songId !== songId) return <NotFound back={`/morceaux/${songId}`} />;
   return <Score songTitle={song.title} songId={song.id} file={file} />;

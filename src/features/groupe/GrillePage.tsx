@@ -5,6 +5,7 @@ import { ChordClock, type ClockPosition } from '../../audio/chordClock';
 import { clampBpm } from '../../audio/schedule';
 import { db } from '../../data/db';
 import type { Song, SongSection } from '../../data/types';
+import { useMarkPlayed } from '../morceaux/useMarkPlayed';
 import { useWakeLock } from '../../platform/wakeLock';
 import { BackLink } from '../../ui/BackLink';
 import { Icon } from '../../ui/Icon';
@@ -20,6 +21,7 @@ export function GrillePage() {
     return all.find((v) => v.active) ?? all[0] ?? null;
   }, [songId]);
   useWakeLock(true);
+  useMarkPlayed(songId);
   if (song === undefined || version === undefined) return <p className="muted">Chargement…</p>;
   if (!song || !version) return <NotFound back="/morceaux" />;
   return <Groupe song={song} sections={version.sections} />;

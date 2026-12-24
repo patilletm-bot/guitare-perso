@@ -6,7 +6,7 @@ import type { Song } from '../data/types';
  * Chaque fiche indique son niveau de fiabilité ; les grilles ont été recoupées avec des relevés publics.
  */
 export interface PackSong {
-  song: Omit<Song, 'createdAt' | 'updatedAt' | 'status' | 'progress' | 'favorite' | 'origin' | 'practice' | 'notes' | 'tags'> & {
+  song: Omit<Song, 'createdAt' | 'lastPracticedAt' | 'updatedAt' | 'status' | 'progress' | 'favorite' | 'origin' | 'practice' | 'notes' | 'tags'> & {
     notes: string;
     tags: string[];
     scrollSpeed: number;
@@ -351,6 +351,7 @@ export function packSongToSong(p: PackSong, now: string): Song {
     favorite: false,
     origin: 'precharge',
     practice: { transpose: 0, simplify: false, scrollSpeed },
+    lastPracticedAt: null,
     createdAt: now,
     updatedAt: now,
   };
