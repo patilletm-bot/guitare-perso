@@ -6,7 +6,7 @@ const TOOLS = [
   { to: '/outils/metronome', title: 'Métronome', text: 'Tap tempo, subdivisions, accent, 2/4, 3/4, 4/4 et 6/8.' },
   { to: '/outils/notes', title: 'Notes de référence', text: 'Accorder à l’oreille, sans micro.' },
   { to: '/outils/minuteur', title: 'Minuteur', text: 'Chrono ou compte à rebours, enregistrable en séance libre.' },
-  { to: '/outils/accords', title: 'Accords', text: '48 schémas, variantes simplifiées, écoute.' },
+  { to: '/outils/accords', title: 'Accords', text: '51 schémas, variantes simplifiées, écoute.' },
   { to: '/outils/gammes', title: 'Gammes sur le manche', text: 'Pentatonique, blues, majeure, mineure, dans toutes les tonalités.' },
   { to: '/outils/transposeur', title: 'Transposeur et capodastre', text: 'Change de tonalité, trouve la bonne case de capo.' },
 ];

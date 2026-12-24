@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { ROCK_PACK } from '../../content/rockPack';
 import { ROCK_PACK_2 } from '../../content/rockPack2';
-const ALL_PACK = [...ROCK_PACK, ...ROCK_PACK_2];
+import { ROCK_PACK_3 } from '../../content/rockPack3';
+const ALL_PACK = [...ROCK_PACK, ...ROCK_PACK_2, ...ROCK_PACK_3];
 import { chordForSymbol } from '../../content/chords';
 import { createDb, type GuitareDb } from '../../data/db';
 import { WHATS_UP_ID, WHATS_UP_RAW } from '../../content/whatsUp';
@@ -65,7 +66,7 @@ describe('pack de morceaux rock', () => {
       { key: 'seed:rock-1', value: '2026-12-24T10:00:00.000Z' },
     ]);
     await ensureSeed(db);
-    expect(await db.songs.count()).toBe(ROCK_PACK_2.length);
+    expect(await db.songs.count()).toBe(ROCK_PACK_2.length + ROCK_PACK_3.length);
     expect((await db.songs.get('precharge-toxicity'))!.tuning).toBe('drop-c');
   });
 

@@ -9,6 +9,7 @@ import { rewriteChordLine } from './chordLine';
 import type { CleanupChange } from '../../data/types';
 import { ROCK_PACK, ROCK_PACK_SEED_KEY, packSongToSong, type PackSong } from '../../content/rockPack';
 import { ROCK_PACK_2, ROCK_PACK_2_SEED_KEY } from '../../content/rockPack2';
+import { ROCK_PACK_3, ROCK_PACK_3_SEED_KEY } from '../../content/rockPack3';
 
 export const SEED_KEY = 'seed:whats-up';
 
@@ -44,6 +45,7 @@ export async function ensureSeed(db: GuitareDb, now = new Date()): Promise<void>
 export const SONG_PACKS: readonly { key: string; songs: readonly PackSong[] }[] = [
   { key: ROCK_PACK_SEED_KEY, songs: ROCK_PACK },
   { key: ROCK_PACK_2_SEED_KEY, songs: ROCK_PACK_2 },
+  { key: ROCK_PACK_3_SEED_KEY, songs: ROCK_PACK_3 },
 ];
 
 export async function seedRockPack(db: GuitareDb, now = new Date()): Promise<void> {

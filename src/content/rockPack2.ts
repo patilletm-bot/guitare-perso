@@ -9,7 +9,7 @@ import type { PackSong } from './rockPack';
  */
 export const ROCK_PACK_2_SEED_KEY = 'seed:rock-2';
 
-interface Def {
+export interface Def {
   title: string;
   artist: string;
   key: string;
@@ -49,7 +49,7 @@ function chordsOf(sections: Def['sections']): string[] {
   return out;
 }
 
-function song(d: Def): PackSong {
+export function song(d: Def): PackSong {
   const id = `precharge-${slug(d.title)}`;
   const tuning = d.tuning ?? 'standard';
   const parts: string[] = [];
@@ -84,7 +84,7 @@ function song(d: Def): PackSong {
   };
 }
 
-const PALM = 'Attaques vers le bas, palm muting léger (tranche de la main droite posée sur les cordes près du chevalet).';
+export const PALM = 'Attaques vers le bas, palm muting léger (tranche de la main droite posée sur les cordes près du chevalet).';
 
 export const ROCK_PACK_2: readonly PackSong[] = [
   // System of a Down
